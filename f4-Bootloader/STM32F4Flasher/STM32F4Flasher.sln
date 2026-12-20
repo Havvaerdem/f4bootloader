@@ -1,0 +1,25 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36301.6
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "STM32F4Flasher", "STM32F4Flasher\STM32F4Flasher.csproj", "{E2BCF895-3F83-428B-8EBE-B933BDF6F2EB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E2BCF895-3F83-428B-8EBE-B933BDF6F2EB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E2BCF895-3F83-428B-8EBE-B933BDF6F2EB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E2BCF895-3F83-428B-8EBE-B933BDF6F2EB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E2BCF895-3F83-428B-8EBE-B933BDF6F2EB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {558072BE-0C14-4521-AAEF-88E11D17202A}
+	EndGlobalSection
+EndGlobal

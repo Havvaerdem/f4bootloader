@@ -1,3 +1,15 @@
+# Bu klasordeki diger projeleri yok say, sadece bu ikisini takip et
+/*
+!/.gitignore
+!/f4-Application/
+!/f4-Bootloader/
+
+# Derleme ve IDE dosyalari
 .metadata/
 Debug/
 Release/
+.vs/
+bin/
+obj/
+*.user
+*.suo
