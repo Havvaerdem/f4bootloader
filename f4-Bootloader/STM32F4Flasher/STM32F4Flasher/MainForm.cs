@@ -97,13 +97,13 @@ namespace STM32F4Flasher
                 txtReceiveMessage.Text = string.Empty;
 
             }
-            catch(Exception ex) 
+            catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 btnConnect.Enabled = true;
                 btnDisConnect.Enabled = false;
                 lblConnectionStatus.Text = "UNSUCCESSFUL";
-                
+
             }
         }
 
@@ -114,7 +114,7 @@ namespace STM32F4Flasher
 
         private void btnDisConnect_Click(object sender, EventArgs e)
         {
-            if(serialPort1.IsOpen)
+            if (serialPort1.IsOpen)
             {
                 serialPort1.Close();
                 btnConnect.Enabled = true;
@@ -123,7 +123,7 @@ namespace STM32F4Flasher
                 lblConnectionStatus.Text = "UNSUCCESFUL";
                 prgBarConnectionStatus.Value = 0;
                 txtReceiveMessage.Text = string.Empty;
-            }    
+            }
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -195,6 +195,78 @@ namespace STM32F4Flasher
         {
             byte cmd = (byte)BootloaderCommand.GetHelp;
             sendBootloaderCommand(cmd, new byte[0]);
+        }
+
+        private void button1_Click_1(object sender, EventArgs e)
+        {
+            byte cmd = (byte)BootloaderCommand.GetID;
+            sendBootloaderCommand(cmd, new byte[0]);
+        }
+
+        private void lblAddress_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void groupBox1_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+        private void sendReadMemoryData(uint address, byte length)
+        {
+            byte[] data = new byte[7];
+            data[0] = (byte)((address >> 24) & 0xFF);
+            data[1] = (byte)((address >> 16) & 0xFF);
+            data[2] = (byte)((address >> 8) & 0xFF);
+            data[3] = (byte)(address & 0xFF);
+            data[4] = (byte)(data[0] ^ data[1] ^ data[2] ^ data[3]); // adres checksum
+            data[5] = (byte)(length - 1);                             // N
+            data[6] = (byte)~(length - 1);                            // N'nin tersi
+
+            byte cmd = (byte)BootloaderCommand.ReadMemory;
+            sendBootloaderCommand(cmd, data);
+        }
+
+        private void btnReadMemory_Click(object sender, EventArgs e)
+        {
+            if (txtAddress.Text == "" || txtLength.Text == "")
+            {
+                MessageBox.Show("Please enter the address and length", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                string addressText = txtAddress.Text.Trim();
+                if (addressText.StartsWith("0x"))
+                {
+                    addressText = addressText.Substring(2);
+                }
+                uint address = Convert.ToUInt32(addressText, 16);
+                byte length = byte.Parse(txtLength.Text);
+
+                sendReadMemoryData(address, length);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void lblLength_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtLength_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

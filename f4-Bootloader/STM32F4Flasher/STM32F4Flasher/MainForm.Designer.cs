@@ -48,6 +48,12 @@ namespace STM32F4Flasher
             this.txtReceiveMessage = new System.Windows.Forms.TextBox();
             this.btnGetVersion = new System.Windows.Forms.Button();
             this.btnGetHelp = new System.Windows.Forms.Button();
+            this.btnGetID = new System.Windows.Forms.Button();
+            this.btnReadMemory = new System.Windows.Forms.Button();
+            this.lblAddress = new System.Windows.Forms.Label();
+            this.lblLength = new System.Windows.Forms.Label();
+            this.txtAddress = new System.Windows.Forms.TextBox();
+            this.txtLength = new System.Windows.Forms.TextBox();
             this.grpBoxConnection.SuspendLayout();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
@@ -218,6 +224,12 @@ namespace STM32F4Flasher
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.txtLength);
+            this.groupBox1.Controls.Add(this.txtAddress);
+            this.groupBox1.Controls.Add(this.lblLength);
+            this.groupBox1.Controls.Add(this.lblAddress);
+            this.groupBox1.Controls.Add(this.btnReadMemory);
+            this.groupBox1.Controls.Add(this.btnGetID);
             this.groupBox1.Controls.Add(this.btnClear);
             this.groupBox1.Controls.Add(this.txtReceiveMessage);
             this.groupBox1.Controls.Add(this.btnGetVersion);
@@ -228,23 +240,24 @@ namespace STM32F4Flasher
             this.groupBox1.TabIndex = 1;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Commands";
+            this.groupBox1.Enter += new System.EventHandler(this.groupBox1_Enter);
             // 
             // btnClear
             // 
-            this.btnClear.Location = new System.Drawing.Point(328, 184);
+            this.btnClear.Location = new System.Drawing.Point(394, 146);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(106, 32);
             this.btnClear.TabIndex = 15;
-            this.btnClear.Text = "CLEAR";
+            this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = true;
             this.btnClear.Click += new System.EventHandler(this.button1_Click);
             // 
             // txtReceiveMessage
             // 
-            this.txtReceiveMessage.Location = new System.Drawing.Point(256, 29);
+            this.txtReceiveMessage.Location = new System.Drawing.Point(333, 29);
             this.txtReceiveMessage.Multiline = true;
             this.txtReceiveMessage.Name = "txtReceiveMessage";
-            this.txtReceiveMessage.Size = new System.Drawing.Size(256, 149);
+            this.txtReceiveMessage.Size = new System.Drawing.Size(228, 104);
             this.txtReceiveMessage.TabIndex = 14;
             // 
             // btnGetVersion
@@ -267,6 +280,64 @@ namespace STM32F4Flasher
             this.btnGetHelp.UseVisualStyleBackColor = true;
             this.btnGetHelp.Click += new System.EventHandler(this.btnGetHelp_Click);
             // 
+            // btnGetID
+            // 
+            this.btnGetID.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.btnGetID.Location = new System.Drawing.Point(6, 105);
+            this.btnGetID.Name = "btnGetID";
+            this.btnGetID.Size = new System.Drawing.Size(106, 32);
+            this.btnGetID.TabIndex = 16;
+            this.btnGetID.Text = "GET_ID";
+            this.btnGetID.UseVisualStyleBackColor = false;
+            this.btnGetID.Click += new System.EventHandler(this.button1_Click_1);
+            // 
+            // btnReadMemory
+            // 
+            this.btnReadMemory.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.btnReadMemory.Location = new System.Drawing.Point(6, 143);
+            this.btnReadMemory.Name = "btnReadMemory";
+            this.btnReadMemory.Size = new System.Drawing.Size(106, 32);
+            this.btnReadMemory.TabIndex = 17;
+            this.btnReadMemory.Text = "READ_MEM";
+            this.btnReadMemory.UseVisualStyleBackColor = false;
+            this.btnReadMemory.Click += new System.EventHandler(this.btnReadMemory_Click);
+            // 
+            // lblAddress
+            // 
+            this.lblAddress.AutoSize = true;
+            this.lblAddress.Location = new System.Drawing.Point(146, 133);
+            this.lblAddress.Name = "lblAddress";
+            this.lblAddress.Size = new System.Drawing.Size(58, 16);
+            this.lblAddress.TabIndex = 18;
+            this.lblAddress.Text = "Address";
+            this.lblAddress.Click += new System.EventHandler(this.lblAddress_Click);
+            // 
+            // lblLength
+            // 
+            this.lblLength.AutoSize = true;
+            this.lblLength.Location = new System.Drawing.Point(259, 133);
+            this.lblLength.Name = "lblLength";
+            this.lblLength.Size = new System.Drawing.Size(47, 16);
+            this.lblLength.TabIndex = 19;
+            this.lblLength.Text = "Length";
+            this.lblLength.Click += new System.EventHandler(this.lblLength_Click);
+            // 
+            // txtAddress
+            // 
+            this.txtAddress.Location = new System.Drawing.Point(125, 152);
+            this.txtAddress.Name = "txtAddress";
+            this.txtAddress.Size = new System.Drawing.Size(100, 22);
+            this.txtAddress.TabIndex = 20;
+            this.txtAddress.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
+            // 
+            // txtLength
+            // 
+            this.txtLength.Location = new System.Drawing.Point(242, 152);
+            this.txtLength.Name = "txtLength";
+            this.txtLength.Size = new System.Drawing.Size(81, 22);
+            this.txtLength.TabIndex = 21;
+            this.txtLength.TextChanged += new System.EventHandler(this.txtLength_TextChanged);
+            // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -276,7 +347,7 @@ namespace STM32F4Flasher
             this.Controls.Add(this.grpBoxConnection);
             this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "MainForm";
-            this.Text = "STM32F4Flasher";
+            this.Text = " ";
             this.Load += new System.EventHandler(this.MainForm_Load);
             this.grpBoxConnection.ResumeLayout(false);
             this.grpBoxConnection.PerformLayout();
@@ -307,5 +378,11 @@ namespace STM32F4Flasher
         private System.Windows.Forms.Button btnGetVersion;
         private System.Windows.Forms.Button btnGetHelp;
         private System.Windows.Forms.Button btnClear;
+        private System.Windows.Forms.Button btnGetID;
+        private System.Windows.Forms.Button btnReadMemory;
+        private System.Windows.Forms.TextBox txtAddress;
+        private System.Windows.Forms.Label lblLength;
+        private System.Windows.Forms.Label lblAddress;
+        private System.Windows.Forms.TextBox txtLength;
     }
 }

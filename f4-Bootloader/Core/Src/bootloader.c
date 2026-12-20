@@ -18,6 +18,12 @@ void processBootloaderCommand(void)
 		case GET_HELP:
 			handleGetHelp();
 			break;
+		case GET_ID:
+			handleGetID();
+			break;
+		case READ_MEMORY:
+			handleReadMemory();
+			break;
 		default:
 			break;
 	}
@@ -80,4 +86,85 @@ void handleGetHelp(void)
 		printf("\r\n");
 	#endif
 		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+}
+
+void handleGetID(void)
+{
+	uint8_t response[4] = {0};
+	uint32_t IDCode = DBGMCU->IDCODE;
+	uint8_t PIDLSB = IDCode & 0xFF;
+
+	response[0] = ACK;
+	response[1] = 0x01;
+	response[2] = 0x04;
+	response[3] = PIDLSB;
+
+#ifdef PRINT_DEBUG
+	printf("CID Messages:\r\n");
+	for (int i = 0; i < sizeof(response); i++)
+	{
+		printf("%02X ", response[i]);
+	}
+	printf("\r\n");
+#endif
+	HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+}
+
+void handleReadMemory(void)
+{
+	uint8_t response[1] = {0};
+	uint8_t offset = 3;
+
+	uint32_t address = ((uint8_t)messageBuffer[offset] << 24)
+			| ((uint8_t)messageBuffer[offset + 1] << 16)
+			| ((uint8_t)messageBuffer[offset + 2] << 8)
+			| ((uint8_t)messageBuffer[offset + 3]);
+
+	uint8_t addressCheckSum = messageBuffer[offset + 4];
+	uint8_t calculatedCheckSum = messageBuffer[offset] ^ messageBuffer[offset + 1]
+			^ messageBuffer[offset + 2] ^ messageBuffer[offset + 3];
+
+	if (addressCheckSum != calculatedCheckSum)
+	{
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	uint8_t N = messageBuffer[offset + 5];
+	uint8_t NComplement = messageBuffer[offset + 6];
+
+	if ((uint8_t)(N ^ NComplement) != 0xFF)
+	{
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	if (!verifyAddress(address))
+	{
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	response[0] = ACK;
+	HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+
+	uint8_t numberOfBytes = N + 1;
+	uint8_t buffer[256];
+	memcpy(buffer, (uint8_t*)address, numberOfBytes);
+	HAL_UART_Transmit(UART_PORT, buffer, numberOfBytes, HAL_MAX_DELAY);
+}
+
+uint8_t verifyAddress(uint32_t address)
+{
+	if ((address >= FLASH_BASE && address <= FLASH_END)
+			|| (address >= SRAM1_BASE && address <= SRAM1_END)
+			|| (address >= SRAM2_BASE && address <= SRAM2_END)
+			|| (address >= BKPSRAM_BASE && address <= BKPSRAM_END))
+	{
+		return 1;
+	}
+	return 0;
 }
