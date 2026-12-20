@@ -54,6 +54,7 @@ namespace STM32F4Flasher
             this.lblLength = new System.Windows.Forms.Label();
             this.txtAddress = new System.Windows.Forms.TextBox();
             this.txtLength = new System.Windows.Forms.TextBox();
+            this.btnSave = new System.Windows.Forms.Button();
             this.grpBoxConnection.SuspendLayout();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
@@ -224,6 +225,7 @@ namespace STM32F4Flasher
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.btnSave);
             this.groupBox1.Controls.Add(this.txtLength);
             this.groupBox1.Controls.Add(this.txtAddress);
             this.groupBox1.Controls.Add(this.lblLength);
@@ -251,6 +253,16 @@ namespace STM32F4Flasher
             this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = true;
             this.btnClear.Click += new System.EventHandler(this.button1_Click);
+            //
+            // btnSave
+            //
+            this.btnSave.Location = new System.Drawing.Point(394, 184);
+            this.btnSave.Name = "btnSave";
+            this.btnSave.Size = new System.Drawing.Size(106, 32);
+            this.btnSave.TabIndex = 22;
+            this.btnSave.Text = "Save";
+            this.btnSave.UseVisualStyleBackColor = true;
+            this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
             // 
             // txtReceiveMessage
             // 
@@ -384,5 +396,6 @@ namespace STM32F4Flasher
         private System.Windows.Forms.Label lblLength;
         private System.Windows.Forms.Label lblAddress;
         private System.Windows.Forms.TextBox txtLength;
+        private System.Windows.Forms.Button btnSave;
     }
 }
