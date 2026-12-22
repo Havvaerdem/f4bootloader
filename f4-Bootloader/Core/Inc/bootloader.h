@@ -36,7 +36,9 @@ void handleGetHelp(void);
 void handleGetID(void);
 void handleReadMemory(void);
 void handleGotoAddress(void);
+void handleWriteMemory(void);
 uint8_t verifyAddress(uint32_t address);
+HAL_StatusTypeDef flashWrite(uint32_t address, uint8_t *data, uint32_t dataLength);
 
 
 

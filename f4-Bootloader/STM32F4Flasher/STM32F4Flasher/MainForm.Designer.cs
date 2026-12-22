@@ -44,6 +44,10 @@ namespace STM32F4Flasher
             this.lblComPort = new System.Windows.Forms.Label();
             this.serialPort1 = new System.IO.Ports.SerialPort(this.components);
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.btnBrowse = new System.Windows.Forms.Button();
+            this.txtBrowseFile = new System.Windows.Forms.TextBox();
+            this.txtWriteMemoryAddress = new System.Windows.Forms.TextBox();
+            this.btnWriteMemory = new System.Windows.Forms.Button();
             this.txtGoAddress = new System.Windows.Forms.TextBox();
             this.btnGoAddress = new System.Windows.Forms.Button();
             this.btnSave = new System.Windows.Forms.Button();
@@ -227,6 +231,10 @@ namespace STM32F4Flasher
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.btnBrowse);
+            this.groupBox1.Controls.Add(this.txtBrowseFile);
+            this.groupBox1.Controls.Add(this.txtWriteMemoryAddress);
+            this.groupBox1.Controls.Add(this.btnWriteMemory);
             this.groupBox1.Controls.Add(this.txtGoAddress);
             this.groupBox1.Controls.Add(this.btnGoAddress);
             this.groupBox1.Controls.Add(this.btnSave);
@@ -247,6 +255,43 @@ namespace STM32F4Flasher
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Commands";
             this.groupBox1.Enter += new System.EventHandler(this.groupBox1_Enter);
+            // 
+            // btnBrowse
+            // 
+            this.btnBrowse.Location = new System.Drawing.Point(394, 271);
+            this.btnBrowse.Name = "btnBrowse";
+            this.btnBrowse.Size = new System.Drawing.Size(106, 32);
+            this.btnBrowse.TabIndex = 28;
+            this.btnBrowse.Text = "BROWSE";
+            this.btnBrowse.UseVisualStyleBackColor = true;
+            this.btnBrowse.Click += new System.EventHandler(this.btnBrowse_Click);
+            // 
+            // txtBrowseFile
+            // 
+            this.txtBrowseFile.Location = new System.Drawing.Point(6, 276);
+            this.txtBrowseFile.Name = "txtBrowseFile";
+            this.txtBrowseFile.ReadOnly = true;
+            this.txtBrowseFile.Size = new System.Drawing.Size(370, 22);
+            this.txtBrowseFile.TabIndex = 27;
+            this.txtBrowseFile.TextChanged += new System.EventHandler(this.txtBrowseFile_TextChanged);
+            // 
+            // txtWriteMemoryAddress
+            // 
+            this.txtWriteMemoryAddress.Location = new System.Drawing.Point(125, 238);
+            this.txtWriteMemoryAddress.Name = "txtWriteMemoryAddress";
+            this.txtWriteMemoryAddress.Size = new System.Drawing.Size(100, 22);
+            this.txtWriteMemoryAddress.TabIndex = 26;
+            this.txtWriteMemoryAddress.Text = "0x08008000";
+            // 
+            // btnWriteMemory
+            // 
+            this.btnWriteMemory.Location = new System.Drawing.Point(6, 233);
+            this.btnWriteMemory.Name = "btnWriteMemory";
+            this.btnWriteMemory.Size = new System.Drawing.Size(106, 32);
+            this.btnWriteMemory.TabIndex = 25;
+            this.btnWriteMemory.Text = "WRITE_MEM";
+            this.btnWriteMemory.UseVisualStyleBackColor = true;
+            this.btnWriteMemory.Click += new System.EventHandler(this.btnWriteMemory_Click);
             // 
             // txtGoAddress
             // 
@@ -421,5 +466,9 @@ namespace STM32F4Flasher
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnGoAddress;
         private System.Windows.Forms.TextBox txtGoAddress;
+        private System.Windows.Forms.Button btnWriteMemory;
+        private System.Windows.Forms.TextBox txtWriteMemoryAddress;
+        private System.Windows.Forms.TextBox txtBrowseFile;
+        private System.Windows.Forms.Button btnBrowse;
     }
 }

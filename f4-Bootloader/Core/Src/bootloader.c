@@ -29,6 +29,9 @@ void processBootloaderCommand(void)
 		case GO_TO_ADDRESS:
 			handleGotoAddress();
 			break;
+		case WRITE_MEMORY:
+			handleWriteMemory();
+			break;
 		default:
 			break;
 	}
@@ -208,4 +211,117 @@ uint8_t verifyAddress(uint32_t address)
 		return 1;
 	}
 	return 0;
+}
+
+void handleWriteMemory(void)
+{
+	uint8_t response[1] = {0};
+	uint8_t offset = 3;
+
+	// 1) Adres (4 bayt)
+	uint32_t address = ((uint8_t)messageBuffer[offset] << 24)
+			| ((uint8_t)messageBuffer[offset + 1] << 16)
+			| ((uint8_t)messageBuffer[offset + 2] << 8)
+			| ((uint8_t)messageBuffer[offset + 3]);
+
+	// 2) Adres checksum
+	uint8_t addressCheckSum = messageBuffer[offset + 4];
+	uint8_t calculatedCheckSum = messageBuffer[offset] ^ messageBuffer[offset + 1]
+			^ messageBuffer[offset + 2] ^ messageBuffer[offset + 3];
+
+	if (addressCheckSum != calculatedCheckSum)
+	{
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	if (!verifyAddress(address))
+	{
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	// 3) Toplam dosya uzunlugu (4 bayt)
+	uint32_t totalLength = ((uint8_t)messageBuffer[offset + 5] << 24)
+			| ((uint8_t)messageBuffer[offset + 6] << 16)
+			| ((uint8_t)messageBuffer[offset + 7] << 8)
+			| ((uint8_t)messageBuffer[offset + 8]);
+
+	bufferIndex = 0;
+	memset(messageBuffer, 0, BUFFER_SIZE);
+
+	// 4) Dosya parca parca geliyor: [N] [N+1 bayt veri] [checksum]
+	uint32_t offsetData = 0;
+
+	while (offsetData < totalLength)
+	{
+		uint8_t N;
+
+		if (HAL_UART_Receive(UART_PORT, &N, 1, HAL_MAX_DELAY) != HAL_OK)
+		{
+			response[0] = NACK;
+			HAL_UART_Transmit(UART_PORT, response, 1, HAL_MAX_DELAY);
+			return;
+		}
+
+		uint32_t dataLength = N + 1;
+		uint8_t buffer[256 + 1]; // veri + checksum
+
+		if (HAL_UART_Receive(UART_PORT, buffer, dataLength + 1, HAL_MAX_DELAY) != HAL_OK)
+		{
+			response[0] = NACK;
+			HAL_UART_Transmit(UART_PORT, response, 1, HAL_MAX_DELAY);
+			return;
+		}
+
+		uint8_t calculatedChecksum = N;
+		for (uint32_t i = 0; i < dataLength; i++)
+		{
+			calculatedChecksum ^= buffer[i];
+		}
+
+		uint8_t receivedChecksum = buffer[dataLength];
+		if (receivedChecksum != calculatedChecksum)
+		{
+			response[0] = NACK;
+			HAL_UART_Transmit(UART_PORT, response, 1, HAL_MAX_DELAY);
+			return;
+		}
+
+		// 5) Gelen parcayi flash'a yaz
+		if (flashWrite(address, buffer, dataLength) == HAL_OK)
+		{
+			address += dataLength;
+			offsetData += dataLength;
+			if (offsetData == dataLength) // ilk parca yazilinca ACK gonder
+			{
+				response[0] = ACK;
+				HAL_UART_Transmit(UART_PORT, response, 1, HAL_MAX_DELAY);
+			}
+		}
+		else
+		{
+			response[0] = NACK;
+			HAL_UART_Transmit(UART_PORT, response, 1, HAL_MAX_DELAY);
+			return;
+		}
+	}
+}
+
+HAL_StatusTypeDef flashWrite(uint32_t address, uint8_t *data, uint32_t dataLength)
+{
+	HAL_FLASH_Unlock();
+	for (uint32_t i = 0; i < dataLength; i++)
+	{
+		if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_BYTE, address + i, data[i]) != HAL_OK)
+		{
+			HAL_FLASH_Lock();
+			return HAL_ERROR;
+		}
+	}
+	HAL_FLASH_Lock();
+
+	return HAL_OK;
 }
