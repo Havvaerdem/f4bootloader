@@ -4,6 +4,8 @@
 extern char messageBuffer[BUFFER_SIZE];
 extern uint8_t bufferIndex;
 extern UART_HandleTypeDef huart2;
+extern uint32_t gotoAddress;
+extern volatile uint8_t gotoAddressFlag;
 
 void processBootloaderCommand(void)
 {
@@ -23,6 +25,9 @@ void processBootloaderCommand(void)
 			break;
 		case READ_MEMORY:
 			handleReadMemory();
+			break;
+		case GO_TO_ADDRESS:
+			handleGotoAddress();
 			break;
 		default:
 			break;
@@ -155,6 +160,42 @@ void handleReadMemory(void)
 	uint8_t buffer[256];
 	memcpy(buffer, (uint8_t*)address, numberOfBytes);
 	HAL_UART_Transmit(UART_PORT, buffer, numberOfBytes, HAL_MAX_DELAY);
+}
+
+void handleGotoAddress(void)
+{
+	uint8_t response[1] = {0};
+	uint8_t offset = 3;
+
+	uint32_t address = ((uint8_t)messageBuffer[offset] << 24)
+			| ((uint8_t)messageBuffer[offset + 1] << 16)
+			| ((uint8_t)messageBuffer[offset + 2] << 8)
+			| ((uint8_t)messageBuffer[offset + 3]);
+
+	uint8_t addressCheckSum = messageBuffer[offset + 4];
+	uint8_t calculatedCheckSum = messageBuffer[offset] ^ messageBuffer[offset + 1]
+			^ messageBuffer[offset + 2] ^ messageBuffer[offset + 3];
+
+	if (addressCheckSum != calculatedCheckSum)
+	{
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	if (!verifyAddress(address))
+	{
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	response[0] = ACK;
+	HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+
+	// Atlamayi burada (kesme icinde) degil, main'deki while(1) icinde yapiyoruz
+	gotoAddress = address;
+	gotoAddressFlag = 1;
 }
 
 uint8_t verifyAddress(uint32_t address)

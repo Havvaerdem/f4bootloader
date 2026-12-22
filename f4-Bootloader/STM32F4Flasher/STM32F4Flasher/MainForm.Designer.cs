@@ -44,17 +44,19 @@ namespace STM32F4Flasher
             this.lblComPort = new System.Windows.Forms.Label();
             this.serialPort1 = new System.IO.Ports.SerialPort(this.components);
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.txtGoAddress = new System.Windows.Forms.TextBox();
+            this.btnGoAddress = new System.Windows.Forms.Button();
+            this.btnSave = new System.Windows.Forms.Button();
+            this.txtLength = new System.Windows.Forms.TextBox();
+            this.txtAddress = new System.Windows.Forms.TextBox();
+            this.lblLength = new System.Windows.Forms.Label();
+            this.lblAddress = new System.Windows.Forms.Label();
+            this.btnReadMemory = new System.Windows.Forms.Button();
+            this.btnGetID = new System.Windows.Forms.Button();
             this.btnClear = new System.Windows.Forms.Button();
             this.txtReceiveMessage = new System.Windows.Forms.TextBox();
             this.btnGetVersion = new System.Windows.Forms.Button();
             this.btnGetHelp = new System.Windows.Forms.Button();
-            this.btnGetID = new System.Windows.Forms.Button();
-            this.btnReadMemory = new System.Windows.Forms.Button();
-            this.lblAddress = new System.Windows.Forms.Label();
-            this.lblLength = new System.Windows.Forms.Label();
-            this.txtAddress = new System.Windows.Forms.TextBox();
-            this.txtLength = new System.Windows.Forms.TextBox();
-            this.btnSave = new System.Windows.Forms.Button();
             this.grpBoxConnection.SuspendLayout();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
@@ -205,7 +207,7 @@ namespace STM32F4Flasher
             this.comBoxComPort.Name = "comBoxComPort";
             this.comBoxComPort.Size = new System.Drawing.Size(265, 24);
             this.comBoxComPort.TabIndex = 1;
-            this.comBoxComPort.Text = "COM1";
+            this.comBoxComPort.Text = "COM16";
             this.comBoxComPort.SelectedIndexChanged += new System.EventHandler(this.comBoxComPort_SelectedIndexChanged);
             // 
             // lblComPort
@@ -225,6 +227,8 @@ namespace STM32F4Flasher
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.txtGoAddress);
+            this.groupBox1.Controls.Add(this.btnGoAddress);
             this.groupBox1.Controls.Add(this.btnSave);
             this.groupBox1.Controls.Add(this.txtLength);
             this.groupBox1.Controls.Add(this.txtAddress);
@@ -244,6 +248,92 @@ namespace STM32F4Flasher
             this.groupBox1.Text = "Commands";
             this.groupBox1.Enter += new System.EventHandler(this.groupBox1_Enter);
             // 
+            // txtGoAddress
+            // 
+            this.txtGoAddress.Location = new System.Drawing.Point(125, 200);
+            this.txtGoAddress.Name = "txtGoAddress";
+            this.txtGoAddress.Size = new System.Drawing.Size(100, 22);
+            this.txtGoAddress.TabIndex = 24;
+            this.txtGoAddress.Text = "0x08008000";
+            // 
+            // btnGoAddress
+            // 
+            this.btnGoAddress.Location = new System.Drawing.Point(6, 195);
+            this.btnGoAddress.Name = "btnGoAddress";
+            this.btnGoAddress.Size = new System.Drawing.Size(106, 32);
+            this.btnGoAddress.TabIndex = 23;
+            this.btnGoAddress.Text = "GO_ADD";
+            this.btnGoAddress.UseVisualStyleBackColor = true;
+            this.btnGoAddress.Click += new System.EventHandler(this.btnGoAddress_Click);
+            // 
+            // btnSave
+            // 
+            this.btnSave.Location = new System.Drawing.Point(394, 184);
+            this.btnSave.Name = "btnSave";
+            this.btnSave.Size = new System.Drawing.Size(106, 32);
+            this.btnSave.TabIndex = 22;
+            this.btnSave.Text = "Save";
+            this.btnSave.UseVisualStyleBackColor = true;
+            this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
+            // 
+            // txtLength
+            // 
+            this.txtLength.Location = new System.Drawing.Point(242, 152);
+            this.txtLength.Name = "txtLength";
+            this.txtLength.Size = new System.Drawing.Size(81, 22);
+            this.txtLength.TabIndex = 21;
+            this.txtLength.TextChanged += new System.EventHandler(this.txtLength_TextChanged);
+            // 
+            // txtAddress
+            // 
+            this.txtAddress.Location = new System.Drawing.Point(125, 152);
+            this.txtAddress.Name = "txtAddress";
+            this.txtAddress.Size = new System.Drawing.Size(100, 22);
+            this.txtAddress.TabIndex = 20;
+            this.txtAddress.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
+            // 
+            // lblLength
+            // 
+            this.lblLength.AutoSize = true;
+            this.lblLength.Location = new System.Drawing.Point(259, 133);
+            this.lblLength.Name = "lblLength";
+            this.lblLength.Size = new System.Drawing.Size(47, 16);
+            this.lblLength.TabIndex = 19;
+            this.lblLength.Text = "Length";
+            this.lblLength.Click += new System.EventHandler(this.lblLength_Click);
+            // 
+            // lblAddress
+            // 
+            this.lblAddress.AutoSize = true;
+            this.lblAddress.Location = new System.Drawing.Point(146, 133);
+            this.lblAddress.Name = "lblAddress";
+            this.lblAddress.Size = new System.Drawing.Size(58, 16);
+            this.lblAddress.TabIndex = 18;
+            this.lblAddress.Text = "Address";
+            this.lblAddress.Click += new System.EventHandler(this.lblAddress_Click);
+            // 
+            // btnReadMemory
+            // 
+            this.btnReadMemory.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.btnReadMemory.Location = new System.Drawing.Point(6, 143);
+            this.btnReadMemory.Name = "btnReadMemory";
+            this.btnReadMemory.Size = new System.Drawing.Size(106, 32);
+            this.btnReadMemory.TabIndex = 17;
+            this.btnReadMemory.Text = "READ_MEM";
+            this.btnReadMemory.UseVisualStyleBackColor = false;
+            this.btnReadMemory.Click += new System.EventHandler(this.btnReadMemory_Click);
+            // 
+            // btnGetID
+            // 
+            this.btnGetID.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.btnGetID.Location = new System.Drawing.Point(6, 105);
+            this.btnGetID.Name = "btnGetID";
+            this.btnGetID.Size = new System.Drawing.Size(106, 32);
+            this.btnGetID.TabIndex = 16;
+            this.btnGetID.Text = "GET_ID";
+            this.btnGetID.UseVisualStyleBackColor = false;
+            this.btnGetID.Click += new System.EventHandler(this.button1_Click_1);
+            // 
             // btnClear
             // 
             this.btnClear.Location = new System.Drawing.Point(394, 146);
@@ -253,16 +343,6 @@ namespace STM32F4Flasher
             this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = true;
             this.btnClear.Click += new System.EventHandler(this.button1_Click);
-            //
-            // btnSave
-            //
-            this.btnSave.Location = new System.Drawing.Point(394, 184);
-            this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(106, 32);
-            this.btnSave.TabIndex = 22;
-            this.btnSave.Text = "Save";
-            this.btnSave.UseVisualStyleBackColor = true;
-            this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
             // 
             // txtReceiveMessage
             // 
@@ -291,64 +371,6 @@ namespace STM32F4Flasher
             this.btnGetHelp.Text = "GET_HELP";
             this.btnGetHelp.UseVisualStyleBackColor = true;
             this.btnGetHelp.Click += new System.EventHandler(this.btnGetHelp_Click);
-            // 
-            // btnGetID
-            // 
-            this.btnGetID.BackColor = System.Drawing.SystemColors.ControlLightLight;
-            this.btnGetID.Location = new System.Drawing.Point(6, 105);
-            this.btnGetID.Name = "btnGetID";
-            this.btnGetID.Size = new System.Drawing.Size(106, 32);
-            this.btnGetID.TabIndex = 16;
-            this.btnGetID.Text = "GET_ID";
-            this.btnGetID.UseVisualStyleBackColor = false;
-            this.btnGetID.Click += new System.EventHandler(this.button1_Click_1);
-            // 
-            // btnReadMemory
-            // 
-            this.btnReadMemory.BackColor = System.Drawing.SystemColors.ControlLightLight;
-            this.btnReadMemory.Location = new System.Drawing.Point(6, 143);
-            this.btnReadMemory.Name = "btnReadMemory";
-            this.btnReadMemory.Size = new System.Drawing.Size(106, 32);
-            this.btnReadMemory.TabIndex = 17;
-            this.btnReadMemory.Text = "READ_MEM";
-            this.btnReadMemory.UseVisualStyleBackColor = false;
-            this.btnReadMemory.Click += new System.EventHandler(this.btnReadMemory_Click);
-            // 
-            // lblAddress
-            // 
-            this.lblAddress.AutoSize = true;
-            this.lblAddress.Location = new System.Drawing.Point(146, 133);
-            this.lblAddress.Name = "lblAddress";
-            this.lblAddress.Size = new System.Drawing.Size(58, 16);
-            this.lblAddress.TabIndex = 18;
-            this.lblAddress.Text = "Address";
-            this.lblAddress.Click += new System.EventHandler(this.lblAddress_Click);
-            // 
-            // lblLength
-            // 
-            this.lblLength.AutoSize = true;
-            this.lblLength.Location = new System.Drawing.Point(259, 133);
-            this.lblLength.Name = "lblLength";
-            this.lblLength.Size = new System.Drawing.Size(47, 16);
-            this.lblLength.TabIndex = 19;
-            this.lblLength.Text = "Length";
-            this.lblLength.Click += new System.EventHandler(this.lblLength_Click);
-            // 
-            // txtAddress
-            // 
-            this.txtAddress.Location = new System.Drawing.Point(125, 152);
-            this.txtAddress.Name = "txtAddress";
-            this.txtAddress.Size = new System.Drawing.Size(100, 22);
-            this.txtAddress.TabIndex = 20;
-            this.txtAddress.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
-            // 
-            // txtLength
-            // 
-            this.txtLength.Location = new System.Drawing.Point(242, 152);
-            this.txtLength.Name = "txtLength";
-            this.txtLength.Size = new System.Drawing.Size(81, 22);
-            this.txtLength.TabIndex = 21;
-            this.txtLength.TextChanged += new System.EventHandler(this.txtLength_TextChanged);
             // 
             // MainForm
             // 
@@ -397,5 +419,7 @@ namespace STM32F4Flasher
         private System.Windows.Forms.Label lblAddress;
         private System.Windows.Forms.TextBox txtLength;
         private System.Windows.Forms.Button btnSave;
+        private System.Windows.Forms.Button btnGoAddress;
+        private System.Windows.Forms.TextBox txtGoAddress;
     }
 }

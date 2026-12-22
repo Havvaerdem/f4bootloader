@@ -53,6 +53,8 @@ UART_HandleTypeDef huart2;
 uint8_t rxChar;
 char messageBuffer[BUFFER_SIZE];
 uint8_t bufferIndex = 0;
+uint32_t gotoAddress = APP_START_ADDRESS;
+volatile uint8_t gotoAddressFlag = 0;
 
 
 /* USER CODE END PV */
@@ -64,7 +66,7 @@ static void MX_USART2_UART_Init(void);
 /* USER CODE BEGIN PFP */
 
 int _write(int file, char *ptr, int len);
-void JumpToApplication(void);
+void JumpToApplication(uint32_t startAddress);
 void uartSend(char *message);
 
 /* USER CODE END PFP */
@@ -82,11 +84,19 @@ int _write(int file, char *ptr, int len)
   return len;
 }
 
-void JumpToApplication(void)
+void JumpToApplication(uint32_t startAddress)
 {
-	__set_MSP(APP_STACK_POINTER_ADDRESS);
+	uint32_t appStackPointer = *(volatile uint32_t *)startAddress;
+	uint32_t appResetHandlerAddress = *(volatile uint32_t *)(startAddress + 4UL);
+
+	__disable_irq();
+	HAL_RCC_DeInit();
+	HAL_DeInit();
+
+	__set_MSP(appStackPointer);
 	void (*appResetHandler)(void);
-	appResetHandler = (void (*)(void))APP_RESET_HANDLER_ADDRESS;
+	appResetHandler = (void (*)(void))appResetHandlerAddress;
+	__enable_irq();
 	appResetHandler();
 }
 
@@ -146,7 +156,12 @@ int main(void)
 #ifdef PRINT_DEBUG
 		  printf("Button Pressed\r\n");
 #endif
-		  JumpToApplication();
+		  JumpToApplication(APP_START_ADDRESS);
+	  }
+
+	  if (gotoAddressFlag)
+	  {
+		  JumpToApplication(gotoAddress);
 	  }
   }
   /* USER CODE END 3 */

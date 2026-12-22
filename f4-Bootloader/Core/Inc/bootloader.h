@@ -35,6 +35,7 @@ void handleGetVersion(void);
 void handleGetHelp(void);
 void handleGetID(void);
 void handleReadMemory(void);
+void handleGotoAddress(void);
 uint8_t verifyAddress(uint32_t address);
 
 

@@ -105,6 +105,7 @@ int main(void)
 
 	  HAL_GPIO_WritePin(led_GPIO_Port, led_Pin, GPIO_PIN_SET);
 	  HAL_UART_Transmit(&huart2, (uint8_t*)msg, strlen(msg), HAL_MAX_DELAY);
+	  HAL_Delay(500);
 
   }
   /* USER CODE END 3 */

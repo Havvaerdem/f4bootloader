@@ -302,5 +302,43 @@ namespace STM32F4Flasher
         {
 
         }
+
+        private void sendGoAddressData(uint address)
+        {
+            byte[] data = new byte[5];
+            data[0] = (byte)((address >> 24) & 0xFF);
+            data[1] = (byte)((address >> 16) & 0xFF);
+            data[2] = (byte)((address >> 8) & 0xFF);
+            data[3] = (byte)(address & 0xFF);
+            data[4] = (byte)(data[0] ^ data[1] ^ data[2] ^ data[3]); // adres checksum
+
+            byte cmd = (byte)BootloaderCommand.Go;
+            sendBootloaderCommand(cmd, data);
+        }
+
+        private void btnGoAddress_Click(object sender, EventArgs e)
+        {
+            if (txtGoAddress.Text == "")
+            {
+                MessageBox.Show("Please enter the address", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                string addressText = txtGoAddress.Text.Trim();
+                if (addressText.StartsWith("0x"))
+                {
+                    addressText = addressText.Substring(2);
+                }
+                uint address = Convert.ToUInt32(addressText, 16);
+
+                sendGoAddressData(address);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
     }
 }
