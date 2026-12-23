@@ -43,6 +43,8 @@ void handleReadMemory(void);
 void handleGotoAddress(void);
 void handleWriteMemory(void);
 void handleErase(void);
+void handleWriteProtectUnProtect(void);
+void handleReadOutProtectUnProtect(void);
 uint8_t verifyAddress(uint32_t address);
 HAL_StatusTypeDef flashWrite(uint32_t address, uint8_t *data, uint32_t dataLength);
 

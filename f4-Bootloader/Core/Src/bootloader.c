@@ -35,6 +35,12 @@ void processBootloaderCommand(void)
 		case ERASE:
 			handleErase();
 			break;
+		case WRITE_PROTECT_UNPROTECT:
+			handleWriteProtectUnProtect();
+			break;
+		case READOUT_PROTECT_UNPROTECT:
+			handleReadOutProtectUnProtect();
+			break;
 		default:
 			break;
 	}
@@ -427,4 +433,118 @@ void handleErase(void)
 
 	response[0] = ACK;
 	HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+}
+
+
+// WRITE PROTECT paketi verisi: [N] [sektor...]   (N = sektor sayisi - 1)
+//   N = 0xFF ve sektor yok  -> tum sektorlerin korumasi kaldirilir
+//   Isaretli sektorler korunur, digerlerinin korumasi kaldirilir (kurstaki gibi)
+void handleWriteProtectUnProtect(void)
+{
+	uint8_t response[1] = {0};
+	uint8_t offset = 3;
+	uint8_t N = (uint8_t)messageBuffer[offset];
+	uint8_t numberOfSectors = (N == 0xFF) ? 0 : N + 1;
+
+	// Paket buffer'a sigiyor mu?
+	if (offset + 1 + numberOfSectors > BUFFER_SIZE)
+	{
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	// Korunacak sektorlerin maskesi (F407: 12 sektor -> 12 bit)
+	uint16_t wrpMask = 0;
+	for (uint8_t i = 0; i < numberOfSectors; i++)
+	{
+		uint8_t sector = (uint8_t)messageBuffer[offset + 1 + i];
+		if (sector >= F407_NUMBER_OF_SECTORS)
+		{
+			response[0] = NACK;
+			HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+			return;
+		}
+		wrpMask |= (1 << sector);
+	}
+
+	FLASH_OBProgramInitTypeDef obInit = {0};
+	HAL_StatusTypeDef status;
+
+	HAL_FLASH_OB_Unlock();
+
+	// 1) Once butun sektorlerin korumasini kaldir
+	obInit.OptionType = OPTIONBYTE_WRP;
+	obInit.Banks = FLASH_BANK_1;
+	obInit.WRPState = OB_WRPSTATE_DISABLE;
+	obInit.WRPSector = OB_WRP_SECTOR_All;
+	status = HAL_FLASHEx_OBProgram(&obInit);
+
+	// 2) Sonra sadece secilenleri koru
+	if (status == HAL_OK && wrpMask != 0)
+	{
+		obInit.WRPState = OB_WRPSTATE_ENABLE;
+		obInit.WRPSector = wrpMask;
+		status = HAL_FLASHEx_OBProgram(&obInit);
+	}
+
+	// 3) Option byte'lari flash'a yaz
+	if (status == HAL_OK)
+	{
+		status = HAL_FLASH_OB_Launch();
+	}
+
+	HAL_FLASH_OB_Lock();
+
+	response[0] = (status == HAL_OK) ? ACK : NACK;
+	HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+}
+
+// READOUT PROTECT paketi verisi: [seviye]   AA = Level 0, BB = Level 1, CC = Level 2
+// Level 2 KALICIDIR (debug kapanir, bir daha geri alinamaz) -> bootloader reddeder.
+void handleReadOutProtectUnProtect(void)
+{
+	uint8_t response[1] = {0};
+	uint8_t offset = 3;
+	uint8_t rdpCode = (uint8_t)messageBuffer[offset];
+	uint8_t rdpLevel;
+
+	if (rdpCode == 0xAA)
+	{
+		rdpLevel = OB_RDP_LEVEL_0;
+	}
+	else if (rdpCode == 0xBB)
+	{
+		rdpLevel = OB_RDP_LEVEL_1;
+	}
+	else
+	{
+		// 0xCC (Level 2) ve bilinmeyen kodlar: guvenlik icin reddet
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	FLASH_OBProgramInitTypeDef obInit = {0};
+
+	HAL_FLASH_OB_Unlock();
+
+	obInit.OptionType = OPTIONBYTE_RDP;   // sadece RDP degissin
+	obInit.RDPLevel = rdpLevel;
+
+	if (HAL_FLASHEx_OBProgram(&obInit) != HAL_OK)
+	{
+		HAL_FLASH_OB_Lock();
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	// ACK'i Launch'tan ONCE gonder: Level 1 -> Level 0 gecisi tum flash'i (bootloader dahil)
+	// siler, Launch'tan sonra cevap verecek kod kalmayabilir.
+	response[0] = ACK;
+	HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+
+	HAL_FLASH_OB_Launch();
+	HAL_FLASH_OB_Lock();
 }

@@ -43,6 +43,7 @@ namespace STM32F4Flasher
             128 * 1024, 128 * 1024, 128 * 1024, 128 * 1024, 128 * 1024, 128 * 1024 };
 
         CheckBox[] sectorCheckBoxes;
+        CheckBox[] wrpCheckBoxes;
         bool busy = false;   // yazma sirasinda baska komut gonderilmesin
 
         // ------------------------------------------------------------------
@@ -54,6 +55,10 @@ namespace STM32F4Flasher
             sectorCheckBoxes = new CheckBox[] {
                 null, null, chkSector2, chkSector3, chkSector4, chkSector5, chkSector6,
                 chkSector7, chkSector8, chkSector9, chkSector10, chkSector11 };
+            wrpCheckBoxes = new CheckBox[] {
+                chkWRP0, chkWRP1, chkWRP2, chkWRP3, chkWRP4, chkWRP5,
+                chkWRP6, chkWRP7, chkWRP8, chkWRP9, chkWRP10, chkWRP11 };
+            comBoxReadProtect.SelectedIndex = 0;
 
             comBoxBaudrate.SelectedItem = "115200";
             comBoxStopBits.SelectedItem = "One";
@@ -146,6 +151,7 @@ namespace STM32F4Flasher
             grpBoxRead.Enabled = commandsEnabled;
             grpBoxWrite.Enabled = commandsEnabled;
             grpBoxErase.Enabled = commandsEnabled;
+            grpBoxProtect.Enabled = commandsEnabled;
 
             if (connected)
             {
@@ -653,6 +659,80 @@ namespace STM32F4Flasher
                 Log("ERASE  " + description + "  (large sectors can take a few seconds)", LogType.Info);
                 lblStatus.Text = "Erasing " + description + "...";
             }
+        }
+
+        // ------------------------------------------------------------------
+        // WRITE PROTECT / READOUT PROTECT
+        // ------------------------------------------------------------------
+
+        // Paket verisi: [N] [sektor...]  (N = sektor sayisi - 1)
+        // Hic sektor secilmezse N = 0xFF -> tum sektorlerin korumasi kaldirilir (kurstaki gibi)
+        private void sendWriteProUnProData()
+        {
+            List<byte> sectorsToProtect = new List<byte>();
+            for (int s = 0; s < wrpCheckBoxes.Length; s++)
+            {
+                if (wrpCheckBoxes[s].Checked) sectorsToProtect.Add((byte)s);
+            }
+
+            byte N = (byte)(sectorsToProtect.Count - 1);   // 0 sektor -> 0xFF
+            List<byte> payload = new List<byte> { N };
+            payload.AddRange(sectorsToProtect);
+
+            byte cmd = (byte)BootloaderCommand.WriteProtect;
+            sendBootloaderCommand(cmd, payload.ToArray());
+
+            if (sectorsToProtect.Count > 0)
+                Log("WRITE PROTECT  sector " + string.Join(", ", sectorsToProtect) + " protected, the others unprotected", LogType.Info);
+            else
+                Log("WRITE PROTECT  all sectors unprotected", LogType.Info);
+        }
+
+        private void btnWriteProtect_Click(object sender, EventArgs e)
+        {
+            sendWriteProUnProData();
+        }
+
+        // Paket verisi: [seviye]  AA = Level 0, BB = Level 1  (Level 2 kalici oldugu icin yok)
+        private void sendReadOutProtectionData()
+        {
+            byte rdpLevel;
+            switch (comBoxReadProtect.SelectedIndex)
+            {
+                case 0: rdpLevel = 0xAA; break;
+                case 1: rdpLevel = 0xBB; break;
+                default:
+                    MessageBox.Show("Invalid Selection", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+            }
+
+            byte[] payload = new byte[] { rdpLevel };
+            byte cmd = (byte)BootloaderCommand.ReadoutProtect;
+            sendBootloaderCommand(cmd, payload);
+            Log("READOUT PROTECT  " + comBoxReadProtect.SelectedItem, LogType.Info);
+        }
+
+        private void btnReadProtect_Click(object sender, EventArgs e)
+        {
+            string warning;
+            if (comBoxReadProtect.SelectedIndex == 1)
+            {
+                warning = "Level 1: the flash can no longer be read with ST-LINK / CubeProgrammer.\n" +
+                          "Stop any debug session and power-cycle the board (unplug USB) after this.\n\n" +
+                          "Going back to Level 0 later ERASES THE WHOLE FLASH, including this bootloader.\n\nContinue?";
+            }
+            else
+            {
+                warning = "Level 0: read protection is removed.\n\n" +
+                          "If the chip is currently at Level 1, THE WHOLE FLASH IS ERASED,\n" +
+                          "including this bootloader. You will need ST-LINK to flash it again.\n\nContinue?";
+            }
+
+            if (MessageBox.Show(warning, "Readout Protection", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+            {
+                return;
+            }
+            sendReadOutProtectionData();
         }
     }
 }
