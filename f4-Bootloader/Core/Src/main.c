@@ -284,12 +284,25 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
 	if(huart->Instance == USART2)
 	{
-		if(bufferIndex < BUFFER_SIZE - 1)
+		if(bufferIndex >= BUFFER_SIZE - 1)
+		{
+			// Buffer doldu ama \r\n gelmedi: icindeki bozuk veriyi at, bastan basla
+			bufferIndex = 0;
+			memset(messageBuffer, 0, BUFFER_SIZE);
+		}
+
+		if(bufferIndex == 0 && rxChar != BOOTLOADER_HEADER)
+		{
+			// Paket 7F ile baslamali: bastaki cop baytlari alma
+		}
+		else
 		{
 			messageBuffer[bufferIndex++] = rxChar;
 			messageBuffer[bufferIndex] = '\0'; // Null-terminate the string
 		}
-		if(messageBuffer[bufferIndex - 2] == '\r' && messageBuffer[bufferIndex-1] == '\n') // Check for CRLF
+
+		if(bufferIndex >= 2 &&
+		   messageBuffer[bufferIndex - 2] == '\r' && messageBuffer[bufferIndex - 1] == '\n') // Check for CRLF
 		{
 			processBootloaderCommand();
 		}

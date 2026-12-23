@@ -428,6 +428,12 @@ namespace STM32F4Flasher
 
         private void btnWriteMemory_Click(object sender, EventArgs e)
         {
+            if (!serialPort1.IsOpen)
+            {
+                MessageBox.Show("Serial Port is not Open! Please Connect first.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             if (txtWriteMemoryAddress.Text == "" || txtBrowseFile.Text == "")
             {
                 MessageBox.Show("Please enter the address and bin file", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
