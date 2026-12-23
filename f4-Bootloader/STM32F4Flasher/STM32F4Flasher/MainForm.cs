@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.IO.Ports;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace STM32F4Flasher
@@ -31,56 +33,71 @@ namespace STM32F4Flasher
             Reset = 0x89
         }
 
-        private void lblComPort_Click(object sender, EventArgs e)
-        {
+        // STM32F407 flash sektorleri (bootloader sektor 0-1'de, uygulama 2-11)
+        const uint APP_START_ADDRESS = 0x08008000;
+        static readonly uint[] SectorStart = {
+            0x08000000, 0x08004000, 0x08008000, 0x0800C000, 0x08010000, 0x08020000,
+            0x08040000, 0x08060000, 0x08080000, 0x080A0000, 0x080C0000, 0x080E0000 };
+        static readonly uint[] SectorSize = {
+            16 * 1024, 16 * 1024, 16 * 1024, 16 * 1024, 64 * 1024, 128 * 1024,
+            128 * 1024, 128 * 1024, 128 * 1024, 128 * 1024, 128 * 1024, 128 * 1024 };
 
-        }
+        CheckBox[] sectorCheckBoxes;
+        bool busy = false;   // yazma sirasinda baska komut gonderilmesin
 
-        private void label1_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label2_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label3_Click(object sender, EventArgs e)
-        {
-
-        }
+        // ------------------------------------------------------------------
+        // Form / baglanti
+        // ------------------------------------------------------------------
 
         private void MainForm_Load(object sender, EventArgs e)
         {
-            String[] ports = SerialPort.GetPortNames();
+            sectorCheckBoxes = new CheckBox[] {
+                null, null, chkSector2, chkSector3, chkSector4, chkSector5, chkSector6,
+                chkSector7, chkSector8, chkSector9, chkSector10, chkSector11 };
+
+            comBoxBaudrate.SelectedItem = "115200";
+            comBoxStopBits.SelectedItem = "One";
+            comBoxParity.SelectedItem = "None";
+            RefreshPorts();
+            SetConnectedState(false);
+            Log("STM32F4 Flasher ready. Select a COM port and press CONNECT.", LogType.Info);
+        }
+
+        private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (serialPort1.IsOpen)
+            {
+                serialPort1.Close();
+            }
+        }
+
+        private void RefreshPorts()
+        {
+            string previous = comBoxComPort.Text;
+            comBoxComPort.Items.Clear();
+            string[] ports = SerialPort.GetPortNames().Distinct().OrderBy(p => p.Length).ThenBy(p => p).ToArray();
             comBoxComPort.Items.AddRange(ports);
-            btnConnect.Enabled = true;
-            btnDisConnect.Enabled = false;
+
+            if (ports.Contains(previous)) comBoxComPort.SelectedItem = previous;
+            else if (ports.Contains("COM16")) comBoxComPort.SelectedItem = "COM16";
+            else if (ports.Length > 0) comBoxComPort.SelectedIndex = 0;
         }
 
-        private void comBoxComPort_SelectedIndexChanged(object sender, EventArgs e)
+        private void btnRefreshPorts_Click(object sender, EventArgs e)
         {
-
-        }
-
-        private void comBoxBaudrate_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void comBoxStopBits_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void comBoxParity_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
+            RefreshPorts();
+            Log("Port list refreshed: " + (comBoxComPort.Items.Count == 0 ? "no ports found" :
+                string.Join(", ", comBoxComPort.Items.Cast<string>())), LogType.Info);
         }
 
         private void btnConnect_Click(object sender, EventArgs e)
         {
+            if (comBoxComPort.Text == "")
+            {
+                MessageBox.Show("Please select a COM port.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             serialPort1.PortName = comBoxComPort.Text;
             serialPort1.BaudRate = Int32.Parse(comBoxBaudrate.Text);
             serialPort1.DataBits = 8;
@@ -90,27 +107,17 @@ namespace STM32F4Flasher
             try
             {
                 serialPort1.Open();
-                btnConnect.Enabled = false;
-                btnDisConnect.Enabled = true;
-                comBoxComPort.Enabled = false;
-                lblConnectionStatus.Text = "SUCCESFUL";
-                prgBarConnectionStatus.Value = 100;
-                txtReceiveMessage.Text = string.Empty;
-
+                receivedData.Clear();
+                txtReceiveMessage.Clear();
+                SetConnectedState(true);
+                Log("Connected to " + serialPort1.PortName + " @ " + serialPort1.BaudRate + " baud.", LogType.Ok);
             }
             catch (Exception ex)
             {
+                SetConnectedState(false);
+                Log("Connection failed: " + ex.Message, LogType.Error);
                 MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                btnConnect.Enabled = true;
-                btnDisConnect.Enabled = false;
-                lblConnectionStatus.Text = "UNSUCCESSFUL";
-
             }
-        }
-
-        private void label4_Click(object sender, EventArgs e)
-        {
-
         }
 
         private void btnDisConnect_Click(object sender, EventArgs e)
@@ -118,51 +125,90 @@ namespace STM32F4Flasher
             if (serialPort1.IsOpen)
             {
                 serialPort1.Close();
-                btnConnect.Enabled = true;
-                btnDisConnect.Enabled = false;
-                comBoxComPort.Enabled = true;
-                lblConnectionStatus.Text = "UNSUCCESFUL";
-                prgBarConnectionStatus.Value = 0;
-                txtReceiveMessage.Text = string.Empty;
+            }
+            SetConnectedState(false);
+            Log("Disconnected.", LogType.Info);
+        }
+
+        private void SetConnectedState(bool connected)
+        {
+            btnConnect.Enabled = !connected;
+            btnDisConnect.Enabled = connected;
+            comBoxComPort.Enabled = !connected;
+            btnRefreshPorts.Enabled = !connected;
+            comBoxBaudrate.Enabled = !connected;
+            comBoxStopBits.Enabled = !connected;
+            comBoxParity.Enabled = !connected;
+
+            bool commandsEnabled = connected && !busy;
+            grpBoxDevice.Enabled = commandsEnabled;
+            grpBoxGo.Enabled = commandsEnabled;
+            grpBoxRead.Enabled = commandsEnabled;
+            grpBoxWrite.Enabled = commandsEnabled;
+            grpBoxErase.Enabled = commandsEnabled;
+
+            if (connected)
+            {
+                lblConnectionStatus.Text = "Connected: " + serialPort1.PortName + " @ " + serialPort1.BaudRate;
+                lblConnectionStatus.ForeColor = Color.FromArgb(46, 110, 60);
+                lblHeaderStatus.Text = "\u25CF  CONNECTED";
+                lblHeaderStatus.ForeColor = Color.FromArgb(140, 190, 140);
+            }
+            else
+            {
+                lblConnectionStatus.Text = "Not connected";
+                lblConnectionStatus.ForeColor = Color.FromArgb(110, 110, 110);
+                lblHeaderStatus.Text = "\u25CF  DISCONNECTED";
+                lblHeaderStatus.ForeColor = Color.FromArgb(200, 120, 110);
             }
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void SetBusy(bool isBusy, string status)
         {
-            txtReceiveMessage.Text = string.Empty;
+            busy = isBusy;
+            SetConnectedState(serialPort1.IsOpen);
+            lblStatus.Text = status;
+        }
+
+        // ------------------------------------------------------------------
+        // Log penceresi
+        // ------------------------------------------------------------------
+
+        enum LogType { Info, Tx, Rx, Ok, Error }
+
+        private void Log(string text, LogType type)
+        {
+            Color color;
+            string prefix;
+            switch (type)
+            {
+                case LogType.Tx: color = Color.FromArgb(31, 78, 121); prefix = "TX  "; break;
+                case LogType.Rx: color = Color.FromArgb(46, 110, 60); prefix = "RX  "; break;
+                case LogType.Ok: color = Color.FromArgb(46, 110, 60); prefix = "OK  "; break;
+                case LogType.Error: color = Color.FromArgb(160, 50, 50); prefix = "ERR "; break;
+                default: color = Color.FromArgb(70, 70, 70); prefix = "    "; break;
+            }
+
+            txtReceiveMessage.SelectionStart = txtReceiveMessage.TextLength;
+            txtReceiveMessage.SelectionLength = 0;
+            txtReceiveMessage.SelectionColor = Color.FromArgb(140, 140, 140);
+            txtReceiveMessage.AppendText(DateTime.Now.ToString("HH:mm:ss") + "  ");
+            txtReceiveMessage.SelectionColor = color;
+            txtReceiveMessage.AppendText(prefix + text + Environment.NewLine);
+            txtReceiveMessage.SelectionStart = txtReceiveMessage.TextLength;
+            txtReceiveMessage.ScrollToCaret();
+        }
+
+        private static string ToHex(IEnumerable<byte> data)
+        {
+            return string.Join(" ", data.Select(b => b.ToString("X2")));
+        }
+
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            txtReceiveMessage.Clear();
             receivedData.Clear();
-        }
-
-        private void btnSave_Click(object sender, EventArgs e)
-        {
-            if (receivedData == null || receivedData.Count == 0)
-            {
-                MessageBox.Show("No data received to save.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            using (SaveFileDialog saveFileDialog = new SaveFileDialog())
-            {
-                saveFileDialog.Filter = "Binary files (*.bin)|*.bin";
-                saveFileDialog.Title = "Save Binary File";
-                saveFileDialog.FileName = "output.bin";
-
-                if (saveFileDialog.ShowDialog() == DialogResult.OK)
-                {
-                    try
-                    {
-                        byte[] dataToSave = receivedData.Skip(1).ToArray(); // ilk bayt ACK (79), onu atla
-                        File.WriteAllBytes(saveFileDialog.FileName, dataToSave);
-                        MessageBox.Show("Data saved successfully.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        receivedData.Clear();
-                        txtReceiveMessage.Text = "";
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Error while saving: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
-            }
+            lblStatus.Text = "Log cleared";
         }
 
         private void serialPort1_DataReceived(object sender, SerialDataReceivedEventArgs e)
@@ -173,22 +219,27 @@ namespace STM32F4Flasher
                 byte[] buffer = new byte[bytesToRead];
                 serialPort1.Read(buffer, 0, bytesToRead);
 
-                receivedData.AddRange(buffer);
-
-                string hexOutput = BitConverter.ToString(buffer).Replace("-", " ");
-
-                this.Invoke(new Action(() =>
+                // BeginInvoke: Disconnect'e basinca formun donmasini engeller
+                this.BeginInvoke(new Action(() =>
                 {
-                    txtReceiveMessage.AppendText(hexOutput + Environment.NewLine);
-                    txtReceiveMessage.SelectionStart = txtReceiveMessage.TextLength;
-                    txtReceiveMessage.ScrollToCaret();
+                    receivedData.AddRange(buffer);
+
+                    string hint = "";
+                    if (buffer.Length > 0 && buffer[0] == 0x79) hint = "   (ACK)";
+                    else if (buffer.Length > 0 && buffer[0] == 0x1F) hint = "   (NACK)";
+
+                    Log(ToHex(buffer) + hint, LogType.Rx);
                 }));
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // Port kapanirken gelen son baytlar: yok say
             }
         }
+
+        // ------------------------------------------------------------------
+        // Paketleme (kurstaki gibi)
+        // ------------------------------------------------------------------
 
         byte calculateCRC(byte[] data)
         {
@@ -199,12 +250,13 @@ namespace STM32F4Flasher
             }
             return crc;
         }
+
         private void sendBootloaderCommand(byte cmd, byte[] data)
         {
             List<byte> packet = new List<byte>();
             packet.Add(0x7F); //bootloader header
             packet.Add((byte)(1 + data.Length)); // len = cmd + data
-            packet.Add(cmd); //cmd 
+            packet.Add(cmd); //cmd
             packet.AddRange(data);
 
             byte[] crcInput = packet.Skip(1).ToArray();
@@ -216,7 +268,32 @@ namespace STM32F4Flasher
                 serialPort1.Write(packet.ToArray(), 0, packet.Count);
                 serialPort1.Write("\r");
                 serialPort1.Write("\n");
+                Log(ToHex(packet) + " 0D 0A", LogType.Tx);
             }
+            else
+            {
+                Log("Serial port is not open.", LogType.Error);
+            }
+        }
+
+        private static bool TryParseAddress(string text, out uint address)
+        {
+            text = text.Trim();
+            if (text.StartsWith("0x") || text.StartsWith("0X"))
+            {
+                text = text.Substring(2);
+            }
+            return uint.TryParse(text, System.Globalization.NumberStyles.HexNumber, null, out address);
+        }
+
+        // ------------------------------------------------------------------
+        // GET_HELP / GET_VER / GET_ID
+        // ------------------------------------------------------------------
+
+        private void btnGetHelp_Click(object sender, EventArgs e)
+        {
+            byte cmd = (byte)BootloaderCommand.GetHelp;
+            sendBootloaderCommand(cmd, new byte[0]);
         }
 
         private void btnGetVersion_Click(object sender, EventArgs e)
@@ -225,32 +302,15 @@ namespace STM32F4Flasher
             sendBootloaderCommand(cmd, new byte[0]);
         }
 
-        private void btnGetHelp_Click(object sender, EventArgs e)
-        {
-            byte cmd = (byte)BootloaderCommand.GetHelp;
-            sendBootloaderCommand(cmd, new byte[0]);
-        }
-
-        private void button1_Click_1(object sender, EventArgs e)
+        private void btnGetID_Click(object sender, EventArgs e)
         {
             byte cmd = (byte)BootloaderCommand.GetID;
             sendBootloaderCommand(cmd, new byte[0]);
         }
 
-        private void lblAddress_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void groupBox1_Enter(object sender, EventArgs e)
-        {
-
-        }
+        // ------------------------------------------------------------------
+        // READ_MEMORY + Save
+        // ------------------------------------------------------------------
 
         private void sendReadMemoryData(uint address, byte length)
         {
@@ -269,39 +329,59 @@ namespace STM32F4Flasher
 
         private void btnReadMemory_Click(object sender, EventArgs e)
         {
-            if (txtAddress.Text == "" || txtLength.Text == "")
+            uint address;
+            byte length;
+
+            if (!TryParseAddress(txtAddress.Text, out address))
             {
-                MessageBox.Show("Please enter the address and length", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please enter a valid hex address (e.g. 0x08008000).", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (!byte.TryParse(txtLength.Text.Trim(), out length) || length == 0)
+            {
+                MessageBox.Show("Length must be between 1 and 255.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            try
+            receivedData.Clear();
+            Log("READ_MEMORY  0x" + address.ToString("X8") + ", " + length + " bytes", LogType.Info);
+            sendReadMemoryData(address, length);
+        }
+
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+            if (receivedData == null || receivedData.Count < 2)
             {
-                string addressText = txtAddress.Text.Trim();
-                if (addressText.StartsWith("0x"))
+                MessageBox.Show("No data received to save. Use READ first.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (SaveFileDialog saveFileDialog = new SaveFileDialog())
+            {
+                saveFileDialog.Filter = "Binary files (*.bin)|*.bin";
+                saveFileDialog.Title = "Save Binary File";
+                saveFileDialog.FileName = "output.bin";
+
+                if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    addressText = addressText.Substring(2);
+                    try
+                    {
+                        byte[] dataToSave = receivedData.Skip(1).ToArray(); // ilk bayt ACK (79), onu atla
+                        File.WriteAllBytes(saveFileDialog.FileName, dataToSave);
+                        Log("Saved " + dataToSave.Length + " bytes to " + Path.GetFileName(saveFileDialog.FileName), LogType.Ok);
+                        receivedData.Clear();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Error while saving: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
                 }
-                uint address = Convert.ToUInt32(addressText, 16);
-                byte length = byte.Parse(txtLength.Text);
-
-                sendReadMemoryData(address, length);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private void lblLength_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtLength_TextChanged(object sender, EventArgs e)
-        {
-
-        }
+        // ------------------------------------------------------------------
+        // GO_TO_ADDRESS
+        // ------------------------------------------------------------------
 
         private void sendGoAddressData(uint address)
         {
@@ -318,42 +398,63 @@ namespace STM32F4Flasher
 
         private void btnGoAddress_Click(object sender, EventArgs e)
         {
-            if (txtGoAddress.Text == "")
+            uint address;
+            if (!TryParseAddress(txtGoAddress.Text, out address))
             {
-                MessageBox.Show("Please enter the address", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please enter a valid hex address (e.g. 0x08008000).", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            try
-            {
-                string addressText = txtGoAddress.Text.Trim();
-                if (addressText.StartsWith("0x"))
-                {
-                    addressText = addressText.Substring(2);
-                }
-                uint address = Convert.ToUInt32(addressText, 16);
-
-                sendGoAddressData(address);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            Log("GO  0x" + address.ToString("X8") + "  (press RESET on the board to return to the bootloader)", LogType.Info);
+            sendGoAddressData(address);
         }
+
+        // ------------------------------------------------------------------
+        // WRITE_MEMORY
+        // ------------------------------------------------------------------
 
         string binFilePath;
         byte[] binData;
 
         private void btnBrowse_Click(object sender, EventArgs e)
         {
-            OpenFileDialog openFileDialog = new OpenFileDialog();
-            openFileDialog.Filter = "Binary files (*.bin)|*.bin";
-
-            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            using (OpenFileDialog openFileDialog = new OpenFileDialog())
             {
-                txtBrowseFile.Text = openFileDialog.FileName;
-                binFilePath = txtBrowseFile.Text;
-                binData = File.ReadAllBytes(binFilePath);
+                openFileDialog.Filter = "Binary files (*.bin)|*.bin";
+
+                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    txtBrowseFile.Text = openFileDialog.FileName;
+                    binFilePath = txtBrowseFile.Text;
+                    binData = File.ReadAllBytes(binFilePath);
+                    lblFileSize.Text = "Size: " + binData.Length + " B (0x" + binData.Length.ToString("X") + ")";
+                    Log("File: " + Path.GetFileName(binFilePath) + ", " + binData.Length + " bytes", LogType.Info);
+
+                    SelectSectorsForFile();
+                }
+            }
+        }
+
+        // Dosyanin kaplayacagi sektorleri Erase kisminda otomatik isaretle
+        private void SelectSectorsForFile()
+        {
+            uint address;
+            if (binData == null || !TryParseAddress(txtWriteMemoryAddress.Text, out address)) return;
+
+            uint end = address + (uint)binData.Length - 1;
+            chkSelectAll.Checked = false;
+            List<int> selected = new List<int>();
+            for (int s = 2; s < SectorStart.Length; s++)
+            {
+                uint sStart = SectorStart[s];
+                uint sEnd = sStart + SectorSize[s] - 1;
+                bool overlaps = address <= sEnd && end >= sStart;
+                sectorCheckBoxes[s].Checked = overlaps;
+                if (overlaps) selected.Add(s);
+            }
+            if (selected.Count > 0)
+            {
+                Log("Sectors needed for this file: " + string.Join(", ", selected) + " (selected in Erase)", LogType.Info);
             }
         }
 
@@ -377,13 +478,13 @@ namespace STM32F4Flasher
 
             byte cmd = (byte)BootloaderCommand.WriteMemory;
             sendBootloaderCommand(cmd, data);
-
-            sendDataBlocks(address);
         }
 
-        private void sendDataBlocks(uint startAddress)
+        // Kurstaki sendDataBlocks ile ayni; sadece "await Task.Delay" kullandigi icin form donmuyor
+        private async Task sendDataBlocks(uint startAddress)
         {
             int offset = 0;
+            prgBarWrite.Value = 0;
 
             while (offset < binData.Length)
             {
@@ -404,62 +505,154 @@ namespace STM32F4Flasher
                 }
                 packet[packet.Length - 1] = checkSum;
 
-                sendBytesToSTM32(packet);
+                if (!sendBytesToSTM32(packet)) return;
 
                 offset += currentBlockSize;
                 startAddress += (uint)currentBlockSize;
+                prgBarWrite.Value = (int)(100L * offset / binData.Length);
+                lblStatus.Text = "Writing... " + offset + " / " + binData.Length + " bytes";
+
                 // 256 baytin gitmesi ~22 ms, kartin flash'a yazmasi da birkac ms suruyor.
-                // 10 ms yetmiyordu: sonraki parca kart yazarken geliyor, baytlar kayboluyordu.
-                System.Threading.Thread.Sleep(50);
+                await Task.Delay(50);
             }
         }
 
-        private void sendBytesToSTM32(byte[] data)
+        private bool sendBytesToSTM32(byte[] data)
         {
             if (serialPort1.IsOpen)
             {
                 serialPort1.Write(data, 0, data.Length);
+                return true;
             }
-            else
-            {
-                MessageBox.Show("Serial Port is not Open!");
-            }
+
+            Log("Serial port closed during transfer.", LogType.Error);
+            return false;
         }
 
-        private void btnWriteMemory_Click(object sender, EventArgs e)
+        private async void btnWriteMemory_Click(object sender, EventArgs e)
         {
             if (!serialPort1.IsOpen)
             {
                 MessageBox.Show("Serial Port is not Open! Please Connect first.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            if (txtWriteMemoryAddress.Text == "" || txtBrowseFile.Text == "")
+            if (binData == null || txtBrowseFile.Text == "")
             {
-                MessageBox.Show("Please enter the address and bin file", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please select a .bin file first.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
+            uint address;
+            if (!TryParseAddress(txtWriteMemoryAddress.Text, out address))
+            {
+                MessageBox.Show("Please enter a valid hex address (e.g. 0x08008000).", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (address < APP_START_ADDRESS)
+            {
+                MessageBox.Show("Address 0x" + address.ToString("X8") + " is inside the bootloader area (0x08000000 - 0x08007FFF).\nWriting there would destroy the bootloader.",
+                    "Protected area", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            SetBusy(true, "Writing...");
             try
             {
-                string addressText = txtWriteMemoryAddress.Text.Trim();
-                if (addressText.StartsWith("0x"))
-                {
-                    addressText = addressText.Substring(2);
-                }
-                uint address = Convert.ToUInt32(addressText, 16);
-
+                Log("WRITE_MEMORY  0x" + address.ToString("X8") + ", " + binData.Length + " bytes  (flash must be erased first)", LogType.Info);
                 sendWriteMemoryData(address);
+                await sendDataBlocks(address);
+                lblStatus.Text = "Write finished: " + binData.Length + " bytes";
+                Log("All blocks sent. Expect a single 79 (ACK) from the board.", LogType.Info);
             }
             catch (Exception ex)
             {
+                Log("Write failed: " + ex.Message, LogType.Error);
                 MessageBox.Show("Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                SetBusy(false, lblStatus.Text);
             }
         }
 
-        private void txtBrowseFile_TextChanged(object sender, EventArgs e)
-        {
+        // ------------------------------------------------------------------
+        // ERASE
+        // ------------------------------------------------------------------
 
+        private void chkSelectAll_CheckedChanged(object sender, EventArgs e)
+        {
+            for (int s = 2; s < sectorCheckBoxes.Length; s++)
+            {
+                sectorCheckBoxes[s].Checked = chkSelectAll.Checked;
+                sectorCheckBoxes[s].Enabled = !chkSelectAll.Checked;
+            }
+        }
+
+        // ERASE paketi verisi:
+        //   tum uygulama : [FF] [FF ^ 00]
+        //   secili       : [N] [sektor...] [checksum]   (N = sektor sayisi - 1)
+        private bool sendEraseData(out string description)
+        {
+            List<byte> data = new List<byte>();
+            List<byte> selectedSectors = new List<byte>();
+
+            for (int s = 2; s < sectorCheckBoxes.Length; s++)
+            {
+                if (sectorCheckBoxes[s].Checked) selectedSectors.Add((byte)s);
+            }
+
+            if (chkSelectAll.Checked)
+            {
+                data.Add(0xFF);
+                data.Add((byte)(0xFF ^ 0x00));
+                description = "all application sectors (2-11)";
+            }
+            else
+            {
+                if (selectedSectors.Count == 0)
+                {
+                    description = "";
+                    MessageBox.Show("Please select sector or sectors.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return false;
+                }
+
+                byte N = (byte)(selectedSectors.Count - 1);
+                byte checkSum = N;
+                data.Add(N);
+                foreach (byte sector in selectedSectors)
+                {
+                    data.Add(sector);
+                    checkSum ^= sector;
+                }
+                data.Add(checkSum);
+                description = "sector " + string.Join(", ", selectedSectors);
+            }
+
+            byte cmd = (byte)BootloaderCommand.Erase;
+            sendBootloaderCommand(cmd, data.ToArray());
+            return true;
+        }
+
+        private void btnErase_Click(object sender, EventArgs e)
+        {
+            if (!chkSelectAll.Checked && !sectorCheckBoxes.Skip(2).Any(c => c.Checked))
+            {
+                MessageBox.Show("Please select sector or sectors.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (MessageBox.Show("The selected flash sectors will be erased.\nThe application stored there will be lost.\n\nContinue?",
+                "Erase Flash", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+            {
+                return;
+            }
+
+            string description;
+            if (sendEraseData(out description))
+            {
+                Log("ERASE  " + description + "  (large sectors can take a few seconds)", LogType.Info);
+                lblStatus.Text = "Erasing " + description + "...";
+            }
         }
     }
 }

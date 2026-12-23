@@ -28,6 +28,11 @@
 #define SRAM2_END                    0x2001FFFF
 #define BKPSRAM_END                  0x40024FFF
 
+// STM32F407: 12 sektor (0-11). Sektor 0 ve 1 bootloader'in (0x08000000 - 0x08007FFF)
+#define F407_NUMBER_OF_SECTORS		12
+#define APP_FIRST_SECTOR			2
+#define ERASE_ALL_APP_SECTORS		0xFF	// N = 0xFF: uygulamanin tum sektorlerini sil (2-11)
+
 
 
 void processBootloaderCommand(void);
@@ -37,6 +42,7 @@ void handleGetID(void);
 void handleReadMemory(void);
 void handleGotoAddress(void);
 void handleWriteMemory(void);
+void handleErase(void);
 uint8_t verifyAddress(uint32_t address);
 HAL_StatusTypeDef flashWrite(uint32_t address, uint8_t *data, uint32_t dataLength);
 

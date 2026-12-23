@@ -32,6 +32,9 @@ void processBootloaderCommand(void)
 		case WRITE_MEMORY:
 			handleWriteMemory();
 			break;
+		case ERASE:
+			handleErase();
+			break;
 		default:
 			break;
 	}
@@ -324,4 +327,104 @@ HAL_StatusTypeDef flashWrite(uint32_t address, uint8_t *data, uint32_t dataLengt
 	HAL_FLASH_Lock();
 
 	return HAL_OK;
+}
+
+/*
+ * ERASE paketi: 7F | len | 43 | N | sektorler... | checksum | CRC | 0D 0A
+ *   N = 0xFF          -> uygulamanin tum sektorleri (2-11) silinir, checksum = 0xFF
+ *   N = 0..9          -> N+1 tane sektor numarasi gelir, checksum = N ^ sektorler
+ * Sektor 0 ve 1 bootloader'in kendisi oldugu icin silinmez (NACK).
+ */
+void handleErase(void)
+{
+	uint8_t response[1] = {0};
+	uint8_t offset = 3;
+	uint8_t N = (uint8_t)messageBuffer[offset];
+
+	FLASH_EraseInitTypeDef eraseInit;
+	uint32_t sectorError = 0;
+
+	eraseInit.TypeErase = FLASH_TYPEERASE_SECTORS;
+	eraseInit.VoltageRange = FLASH_VOLTAGE_RANGE_3;
+
+	if (N == ERASE_ALL_APP_SECTORS)
+	{
+		// 1) Checksum kontrolu
+		uint8_t receivedCheckSum = (uint8_t)messageBuffer[offset + 1];
+		if (receivedCheckSum != (0xFF ^ 0x00))
+		{
+			response[0] = NACK;
+			HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+			return;
+		}
+
+		// 2) Sektor 2'den 11'e kadar hepsini sil (bootloader'a dokunma)
+		eraseInit.Sector = APP_FIRST_SECTOR;
+		eraseInit.NbSectors = F407_NUMBER_OF_SECTORS - APP_FIRST_SECTOR;
+
+		HAL_FLASH_Unlock();
+		HAL_StatusTypeDef status = HAL_FLASHEx_Erase(&eraseInit, &sectorError);
+		HAL_FLASH_Lock();
+
+		response[0] = (status == HAL_OK) ? ACK : NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	uint8_t numberOfSectors = N + 1;
+
+	// 1) Paket buffer'a sigiyor mu? (3 bayt baslik + N + sektorler + checksum)
+	if (offset + 1 + numberOfSectors + 1 > BUFFER_SIZE)
+	{
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	// 2) Checksum kontrolu: N ^ sektor numaralari
+	uint8_t calculatedCheckSum = N;
+	for (uint8_t i = 0; i < numberOfSectors; i++)
+	{
+		calculatedCheckSum ^= (uint8_t)messageBuffer[offset + 1 + i];
+	}
+	uint8_t receivedCheckSum = (uint8_t)messageBuffer[offset + 1 + numberOfSectors];
+
+	if (calculatedCheckSum != receivedCheckSum)
+	{
+		response[0] = NACK;
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+		return;
+	}
+
+	// 3) Sektor numaralari gecerli mi? (2-11 arasi olmali)
+	for (uint8_t i = 0; i < numberOfSectors; i++)
+	{
+		uint8_t sectorNumber = (uint8_t)messageBuffer[offset + 1 + i];
+		if (sectorNumber < APP_FIRST_SECTOR || sectorNumber >= F407_NUMBER_OF_SECTORS)
+		{
+			response[0] = NACK;
+			HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+			return;
+		}
+	}
+
+	// 4) Sektorleri tek tek sil
+	eraseInit.NbSectors = 1;
+	HAL_FLASH_Unlock();
+	for (uint8_t i = 0; i < numberOfSectors; i++)
+	{
+		eraseInit.Sector = (uint8_t)messageBuffer[offset + 1 + i];
+
+		if (HAL_FLASHEx_Erase(&eraseInit, &sectorError) != HAL_OK)
+		{
+			HAL_FLASH_Lock();
+			response[0] = NACK;
+			HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+			return;
+		}
+	}
+	HAL_FLASH_Lock();
+
+	response[0] = ACK;
+	HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
 }

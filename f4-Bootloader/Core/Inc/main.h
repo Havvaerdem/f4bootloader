@@ -64,7 +64,7 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN Private defines */
 #define PRINT_DEBUG
-#define BUFFER_SIZE 16
+#define BUFFER_SIZE 32   // ERASE paketi 10 sektore kadar tasiyabilsin diye 16 -> 32
 #define UART_PORT &huart2
 
 /* USER CODE END Private defines */
