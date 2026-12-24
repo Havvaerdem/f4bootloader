@@ -4,7 +4,7 @@
 extern char messageBuffer[BUFFER_SIZE];
 extern uint8_t bufferIndex;
 extern UART_HandleTypeDef huart2;
-extern uint32_t gotoAddress;
+extern volatile uint32_t gotoAddress;
 extern volatile uint8_t gotoAddressFlag;
 
 void processBootloaderCommand(void)
@@ -101,7 +101,7 @@ void handleGetHelp(void)
 			ERASE,                       //0x43
 			WRITE_PROTECT_UNPROTECT,     //0x63
 			READOUT_PROTECT_UNPROTECT,   //0x82
-			GET_CHECKSUM,                //0xA1
+			RESET_DEVICE,                //0x89
 		};
 		uint8_t totalCommands = sizeof(commands) / sizeof(commands[0]);
 

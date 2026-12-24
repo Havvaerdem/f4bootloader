@@ -53,7 +53,7 @@ UART_HandleTypeDef huart2;
 uint8_t rxChar;
 char messageBuffer[BUFFER_SIZE];
 uint8_t bufferIndex = 0;
-uint32_t gotoAddress = APP_START_ADDRESS;
+volatile uint32_t gotoAddress = APP_START_ADDRESS;
 volatile uint8_t gotoAddressFlag = 0;
 
 

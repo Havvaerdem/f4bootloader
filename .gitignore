@@ -13,3 +13,7 @@ bin/
 obj/
 *.user
 *.suo
+
+# ClickOnce: imza anahtari ve yayimlama klasoru commit edilmesin
+*.pfx
+publish/
