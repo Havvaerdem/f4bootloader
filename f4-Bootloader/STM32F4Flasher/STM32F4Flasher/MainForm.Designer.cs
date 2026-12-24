@@ -30,6 +30,7 @@ namespace STM32F4Flasher
         {
             this.components = new System.ComponentModel.Container();
             this.pnlHeader = new System.Windows.Forms.Panel();
+            this.picLogo = new System.Windows.Forms.PictureBox();
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.lblHeaderStatus = new System.Windows.Forms.Label();
@@ -121,6 +122,7 @@ namespace STM32F4Flasher
             // 
             // pnlHeader
             // 
+            this.pnlHeader.Controls.Add(this.picLogo);
             this.pnlHeader.Controls.Add(this.lblTitle);
             this.pnlHeader.Controls.Add(this.lblSubtitle);
             this.pnlHeader.Controls.Add(this.lblHeaderStatus);
@@ -131,13 +133,22 @@ namespace STM32F4Flasher
             this.pnlHeader.Size = new System.Drawing.Size(1120, 64);
             this.pnlHeader.TabIndex = 0;
             // 
+            // picLogo
+            // 
+            this.picLogo.Location = new System.Drawing.Point(14, 10);
+            this.picLogo.Name = "picLogo";
+            this.picLogo.Size = new System.Drawing.Size(44, 44);
+            this.picLogo.TabIndex = 1;
+            this.picLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            this.picLogo.TabStop = false;
+            // 
             // lblTitle
             // 
             this.lblTitle.AutoSize = true;
-            this.lblTitle.Location = new System.Drawing.Point(16, 10);
+            this.lblTitle.Location = new System.Drawing.Point(64, 10);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(80, 20);
-            this.lblTitle.TabIndex = 1;
+            this.lblTitle.TabIndex = 2;
             this.lblTitle.Text = "STM32F4 Flasher";
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(239)))), ((int)(((byte)(241)))));
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -145,10 +156,10 @@ namespace STM32F4Flasher
             // lblSubtitle
             // 
             this.lblSubtitle.AutoSize = true;
-            this.lblSubtitle.Location = new System.Drawing.Point(19, 39);
+            this.lblSubtitle.Location = new System.Drawing.Point(67, 39);
             this.lblSubtitle.Name = "lblSubtitle";
             this.lblSubtitle.Size = new System.Drawing.Size(80, 20);
-            this.lblSubtitle.TabIndex = 2;
+            this.lblSubtitle.TabIndex = 3;
             this.lblSubtitle.Text = "UART Bootloader Tool  |  STM32F407 Discovery  |  Bootloader 0x08000000 (S0-1)  |  App 0x08008000 (S2-11)";
             this.lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(170)))), ((int)(((byte)(180)))));
             this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -158,7 +169,7 @@ namespace STM32F4Flasher
             this.lblHeaderStatus.Location = new System.Drawing.Point(860, 22);
             this.lblHeaderStatus.Name = "lblHeaderStatus";
             this.lblHeaderStatus.Size = new System.Drawing.Size(244, 22);
-            this.lblHeaderStatus.TabIndex = 3;
+            this.lblHeaderStatus.TabIndex = 4;
             this.lblHeaderStatus.Text = "\u25CF  DISCONNECTED";
             this.lblHeaderStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
             this.lblHeaderStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -181,7 +192,7 @@ namespace STM32F4Flasher
             this.grpBoxConnection.Location = new System.Drawing.Point(12, 76);
             this.grpBoxConnection.Name = "grpBoxConnection";
             this.grpBoxConnection.Size = new System.Drawing.Size(340, 236);
-            this.grpBoxConnection.TabIndex = 4;
+            this.grpBoxConnection.TabIndex = 5;
             this.grpBoxConnection.Text = "Connection";
             this.grpBoxConnection.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.grpBoxConnection.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -193,7 +204,7 @@ namespace STM32F4Flasher
             this.lblComPort.Location = new System.Drawing.Point(16, 33);
             this.lblComPort.Name = "lblComPort";
             this.lblComPort.Size = new System.Drawing.Size(80, 20);
-            this.lblComPort.TabIndex = 5;
+            this.lblComPort.TabIndex = 6;
             this.lblComPort.Text = "COM Port";
             this.lblComPort.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.lblComPort.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -203,7 +214,7 @@ namespace STM32F4Flasher
             this.comBoxComPort.Location = new System.Drawing.Point(110, 29);
             this.comBoxComPort.Name = "comBoxComPort";
             this.comBoxComPort.Size = new System.Drawing.Size(136, 25);
-            this.comBoxComPort.TabIndex = 6;
+            this.comBoxComPort.TabIndex = 7;
             this.comBoxComPort.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comBoxComPort.FormattingEnabled = true;
             this.comBoxComPort.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -213,7 +224,7 @@ namespace STM32F4Flasher
             this.btnRefreshPorts.Location = new System.Drawing.Point(252, 28);
             this.btnRefreshPorts.Name = "btnRefreshPorts";
             this.btnRefreshPorts.Size = new System.Drawing.Size(72, 27);
-            this.btnRefreshPorts.TabIndex = 7;
+            this.btnRefreshPorts.TabIndex = 8;
             this.btnRefreshPorts.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnRefreshPorts.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnRefreshPorts.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -230,7 +241,7 @@ namespace STM32F4Flasher
             this.lblBaudrate.Location = new System.Drawing.Point(16, 67);
             this.lblBaudrate.Name = "lblBaudrate";
             this.lblBaudrate.Size = new System.Drawing.Size(80, 20);
-            this.lblBaudrate.TabIndex = 8;
+            this.lblBaudrate.TabIndex = 9;
             this.lblBaudrate.Text = "Baudrate";
             this.lblBaudrate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.lblBaudrate.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -240,7 +251,7 @@ namespace STM32F4Flasher
             this.comBoxBaudrate.Location = new System.Drawing.Point(110, 63);
             this.comBoxBaudrate.Name = "comBoxBaudrate";
             this.comBoxBaudrate.Size = new System.Drawing.Size(214, 25);
-            this.comBoxBaudrate.TabIndex = 9;
+            this.comBoxBaudrate.TabIndex = 10;
             this.comBoxBaudrate.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comBoxBaudrate.FormattingEnabled = true;
             this.comBoxBaudrate.Items.AddRange(new object[] {
@@ -257,7 +268,7 @@ namespace STM32F4Flasher
             this.lblStopBits.Location = new System.Drawing.Point(16, 101);
             this.lblStopBits.Name = "lblStopBits";
             this.lblStopBits.Size = new System.Drawing.Size(80, 20);
-            this.lblStopBits.TabIndex = 10;
+            this.lblStopBits.TabIndex = 11;
             this.lblStopBits.Text = "Stop Bits";
             this.lblStopBits.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.lblStopBits.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -267,7 +278,7 @@ namespace STM32F4Flasher
             this.comBoxStopBits.Location = new System.Drawing.Point(110, 97);
             this.comBoxStopBits.Name = "comBoxStopBits";
             this.comBoxStopBits.Size = new System.Drawing.Size(214, 25);
-            this.comBoxStopBits.TabIndex = 11;
+            this.comBoxStopBits.TabIndex = 12;
             this.comBoxStopBits.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comBoxStopBits.FormattingEnabled = true;
             this.comBoxStopBits.Items.AddRange(new object[] {
@@ -281,7 +292,7 @@ namespace STM32F4Flasher
             this.lblParity.Location = new System.Drawing.Point(16, 135);
             this.lblParity.Name = "lblParity";
             this.lblParity.Size = new System.Drawing.Size(80, 20);
-            this.lblParity.TabIndex = 12;
+            this.lblParity.TabIndex = 13;
             this.lblParity.Text = "Parity";
             this.lblParity.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.lblParity.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -291,7 +302,7 @@ namespace STM32F4Flasher
             this.comBoxParity.Location = new System.Drawing.Point(110, 131);
             this.comBoxParity.Name = "comBoxParity";
             this.comBoxParity.Size = new System.Drawing.Size(214, 25);
-            this.comBoxParity.TabIndex = 13;
+            this.comBoxParity.TabIndex = 14;
             this.comBoxParity.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comBoxParity.FormattingEnabled = true;
             this.comBoxParity.Items.AddRange(new object[] {
@@ -305,7 +316,7 @@ namespace STM32F4Flasher
             this.btnConnect.Location = new System.Drawing.Point(16, 168);
             this.btnConnect.Name = "btnConnect";
             this.btnConnect.Size = new System.Drawing.Size(150, 34);
-            this.btnConnect.TabIndex = 14;
+            this.btnConnect.TabIndex = 15;
             this.btnConnect.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(101)))), ((int)(((byte)(139)))));
             this.btnConnect.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnConnect.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -321,7 +332,7 @@ namespace STM32F4Flasher
             this.btnDisConnect.Location = new System.Drawing.Point(174, 168);
             this.btnDisConnect.Name = "btnDisConnect";
             this.btnDisConnect.Size = new System.Drawing.Size(150, 34);
-            this.btnDisConnect.TabIndex = 15;
+            this.btnDisConnect.TabIndex = 16;
             this.btnDisConnect.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnDisConnect.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnDisConnect.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -337,7 +348,7 @@ namespace STM32F4Flasher
             this.lblConnectionStatus.Location = new System.Drawing.Point(16, 208);
             this.lblConnectionStatus.Name = "lblConnectionStatus";
             this.lblConnectionStatus.Size = new System.Drawing.Size(308, 20);
-            this.lblConnectionStatus.TabIndex = 16;
+            this.lblConnectionStatus.TabIndex = 17;
             this.lblConnectionStatus.Text = "Not connected";
             this.lblConnectionStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(110)))), ((int)(((byte)(110)))), ((int)(((byte)(110)))));
             this.lblConnectionStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -351,7 +362,7 @@ namespace STM32F4Flasher
             this.grpBoxDevice.Location = new System.Drawing.Point(12, 322);
             this.grpBoxDevice.Name = "grpBoxDevice";
             this.grpBoxDevice.Size = new System.Drawing.Size(340, 84);
-            this.grpBoxDevice.TabIndex = 17;
+            this.grpBoxDevice.TabIndex = 18;
             this.grpBoxDevice.Text = "Device Info";
             this.grpBoxDevice.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.grpBoxDevice.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -362,7 +373,7 @@ namespace STM32F4Flasher
             this.btnGetHelp.Location = new System.Drawing.Point(16, 32);
             this.btnGetHelp.Name = "btnGetHelp";
             this.btnGetHelp.Size = new System.Drawing.Size(74, 34);
-            this.btnGetHelp.TabIndex = 18;
+            this.btnGetHelp.TabIndex = 19;
             this.btnGetHelp.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnGetHelp.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnGetHelp.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -378,7 +389,7 @@ namespace STM32F4Flasher
             this.btnGetVersion.Location = new System.Drawing.Point(94, 32);
             this.btnGetVersion.Name = "btnGetVersion";
             this.btnGetVersion.Size = new System.Drawing.Size(74, 34);
-            this.btnGetVersion.TabIndex = 19;
+            this.btnGetVersion.TabIndex = 20;
             this.btnGetVersion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnGetVersion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnGetVersion.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -394,7 +405,7 @@ namespace STM32F4Flasher
             this.btnGetID.Location = new System.Drawing.Point(172, 32);
             this.btnGetID.Name = "btnGetID";
             this.btnGetID.Size = new System.Drawing.Size(74, 34);
-            this.btnGetID.TabIndex = 20;
+            this.btnGetID.TabIndex = 21;
             this.btnGetID.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnGetID.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnGetID.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -410,7 +421,7 @@ namespace STM32F4Flasher
             this.btnReset.Location = new System.Drawing.Point(250, 32);
             this.btnReset.Name = "btnReset";
             this.btnReset.Size = new System.Drawing.Size(74, 34);
-            this.btnReset.TabIndex = 21;
+            this.btnReset.TabIndex = 22;
             this.btnReset.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnReset.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnReset.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -430,7 +441,7 @@ namespace STM32F4Flasher
             this.grpBoxGo.Location = new System.Drawing.Point(12, 416);
             this.grpBoxGo.Name = "grpBoxGo";
             this.grpBoxGo.Size = new System.Drawing.Size(340, 122);
-            this.grpBoxGo.TabIndex = 22;
+            this.grpBoxGo.TabIndex = 23;
             this.grpBoxGo.Text = "Run Application";
             this.grpBoxGo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.grpBoxGo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -442,7 +453,7 @@ namespace STM32F4Flasher
             this.lblGoAddress.Location = new System.Drawing.Point(16, 40);
             this.lblGoAddress.Name = "lblGoAddress";
             this.lblGoAddress.Size = new System.Drawing.Size(80, 20);
-            this.lblGoAddress.TabIndex = 23;
+            this.lblGoAddress.TabIndex = 24;
             this.lblGoAddress.Text = "Address";
             this.lblGoAddress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.lblGoAddress.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -452,7 +463,7 @@ namespace STM32F4Flasher
             this.txtGoAddress.Location = new System.Drawing.Point(82, 36);
             this.txtGoAddress.Name = "txtGoAddress";
             this.txtGoAddress.Size = new System.Drawing.Size(130, 25);
-            this.txtGoAddress.TabIndex = 24;
+            this.txtGoAddress.TabIndex = 25;
             this.txtGoAddress.Font = new System.Drawing.Font("Consolas", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.txtGoAddress.Text = "0x08008000";
             // 
@@ -461,7 +472,7 @@ namespace STM32F4Flasher
             this.btnGoAddress.Location = new System.Drawing.Point(222, 33);
             this.btnGoAddress.Name = "btnGoAddress";
             this.btnGoAddress.Size = new System.Drawing.Size(102, 32);
-            this.btnGoAddress.TabIndex = 25;
+            this.btnGoAddress.TabIndex = 26;
             this.btnGoAddress.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(101)))), ((int)(((byte)(139)))));
             this.btnGoAddress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnGoAddress.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -477,7 +488,7 @@ namespace STM32F4Flasher
             this.btnExitBoot.Location = new System.Drawing.Point(16, 76);
             this.btnExitBoot.Name = "btnExitBoot";
             this.btnExitBoot.Size = new System.Drawing.Size(308, 32);
-            this.btnExitBoot.TabIndex = 26;
+            this.btnExitBoot.TabIndex = 27;
             this.btnExitBoot.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(101)))), ((int)(((byte)(139)))));
             this.btnExitBoot.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnExitBoot.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -508,7 +519,7 @@ namespace STM32F4Flasher
             this.grpBoxProtect.Location = new System.Drawing.Point(12, 548);
             this.grpBoxProtect.Name = "grpBoxProtect";
             this.grpBoxProtect.Size = new System.Drawing.Size(340, 157);
-            this.grpBoxProtect.TabIndex = 27;
+            this.grpBoxProtect.TabIndex = 28;
             this.grpBoxProtect.Text = "Protection";
             this.grpBoxProtect.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.grpBoxProtect.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -519,7 +530,7 @@ namespace STM32F4Flasher
             this.chkWRP0.Location = new System.Drawing.Point(16, 26);
             this.chkWRP0.Name = "chkWRP0";
             this.chkWRP0.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP0.TabIndex = 28;
+            this.chkWRP0.TabIndex = 29;
             this.chkWRP0.Text = "S0";
             this.chkWRP0.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP0.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -531,7 +542,7 @@ namespace STM32F4Flasher
             this.chkWRP1.Location = new System.Drawing.Point(68, 26);
             this.chkWRP1.Name = "chkWRP1";
             this.chkWRP1.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP1.TabIndex = 29;
+            this.chkWRP1.TabIndex = 30;
             this.chkWRP1.Text = "S1";
             this.chkWRP1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -543,7 +554,7 @@ namespace STM32F4Flasher
             this.chkWRP2.Location = new System.Drawing.Point(120, 26);
             this.chkWRP2.Name = "chkWRP2";
             this.chkWRP2.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP2.TabIndex = 30;
+            this.chkWRP2.TabIndex = 31;
             this.chkWRP2.Text = "S2";
             this.chkWRP2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP2.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -555,7 +566,7 @@ namespace STM32F4Flasher
             this.chkWRP3.Location = new System.Drawing.Point(172, 26);
             this.chkWRP3.Name = "chkWRP3";
             this.chkWRP3.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP3.TabIndex = 31;
+            this.chkWRP3.TabIndex = 32;
             this.chkWRP3.Text = "S3";
             this.chkWRP3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP3.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -567,7 +578,7 @@ namespace STM32F4Flasher
             this.chkWRP4.Location = new System.Drawing.Point(224, 26);
             this.chkWRP4.Name = "chkWRP4";
             this.chkWRP4.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP4.TabIndex = 32;
+            this.chkWRP4.TabIndex = 33;
             this.chkWRP4.Text = "S4";
             this.chkWRP4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP4.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -579,7 +590,7 @@ namespace STM32F4Flasher
             this.chkWRP5.Location = new System.Drawing.Point(276, 26);
             this.chkWRP5.Name = "chkWRP5";
             this.chkWRP5.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP5.TabIndex = 33;
+            this.chkWRP5.TabIndex = 34;
             this.chkWRP5.Text = "S5";
             this.chkWRP5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP5.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -591,7 +602,7 @@ namespace STM32F4Flasher
             this.chkWRP6.Location = new System.Drawing.Point(16, 50);
             this.chkWRP6.Name = "chkWRP6";
             this.chkWRP6.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP6.TabIndex = 34;
+            this.chkWRP6.TabIndex = 35;
             this.chkWRP6.Text = "S6";
             this.chkWRP6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP6.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -603,7 +614,7 @@ namespace STM32F4Flasher
             this.chkWRP7.Location = new System.Drawing.Point(68, 50);
             this.chkWRP7.Name = "chkWRP7";
             this.chkWRP7.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP7.TabIndex = 35;
+            this.chkWRP7.TabIndex = 36;
             this.chkWRP7.Text = "S7";
             this.chkWRP7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP7.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -615,7 +626,7 @@ namespace STM32F4Flasher
             this.chkWRP8.Location = new System.Drawing.Point(120, 50);
             this.chkWRP8.Name = "chkWRP8";
             this.chkWRP8.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP8.TabIndex = 36;
+            this.chkWRP8.TabIndex = 37;
             this.chkWRP8.Text = "S8";
             this.chkWRP8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP8.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -627,7 +638,7 @@ namespace STM32F4Flasher
             this.chkWRP9.Location = new System.Drawing.Point(172, 50);
             this.chkWRP9.Name = "chkWRP9";
             this.chkWRP9.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP9.TabIndex = 37;
+            this.chkWRP9.TabIndex = 38;
             this.chkWRP9.Text = "S9";
             this.chkWRP9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP9.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -639,7 +650,7 @@ namespace STM32F4Flasher
             this.chkWRP10.Location = new System.Drawing.Point(224, 50);
             this.chkWRP10.Name = "chkWRP10";
             this.chkWRP10.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP10.TabIndex = 38;
+            this.chkWRP10.TabIndex = 39;
             this.chkWRP10.Text = "S10";
             this.chkWRP10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP10.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -651,7 +662,7 @@ namespace STM32F4Flasher
             this.chkWRP11.Location = new System.Drawing.Point(276, 50);
             this.chkWRP11.Name = "chkWRP11";
             this.chkWRP11.Size = new System.Drawing.Size(50, 22);
-            this.chkWRP11.TabIndex = 39;
+            this.chkWRP11.TabIndex = 40;
             this.chkWRP11.Text = "S11";
             this.chkWRP11.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkWRP11.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -663,7 +674,7 @@ namespace STM32F4Flasher
             this.btnWriteProtect.Location = new System.Drawing.Point(16, 78);
             this.btnWriteProtect.Name = "btnWriteProtect";
             this.btnWriteProtect.Size = new System.Drawing.Size(308, 30);
-            this.btnWriteProtect.TabIndex = 40;
+            this.btnWriteProtect.TabIndex = 41;
             this.btnWriteProtect.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnWriteProtect.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnWriteProtect.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -679,7 +690,7 @@ namespace STM32F4Flasher
             this.comBoxReadProtect.Location = new System.Drawing.Point(16, 119);
             this.comBoxReadProtect.Name = "comBoxReadProtect";
             this.comBoxReadProtect.Size = new System.Drawing.Size(198, 25);
-            this.comBoxReadProtect.TabIndex = 41;
+            this.comBoxReadProtect.TabIndex = 42;
             this.comBoxReadProtect.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comBoxReadProtect.FormattingEnabled = true;
             this.comBoxReadProtect.Items.AddRange(new object[] {
@@ -692,7 +703,7 @@ namespace STM32F4Flasher
             this.btnReadProtect.Location = new System.Drawing.Point(222, 117);
             this.btnReadProtect.Name = "btnReadProtect";
             this.btnReadProtect.Size = new System.Drawing.Size(102, 27);
-            this.btnReadProtect.TabIndex = 42;
+            this.btnReadProtect.TabIndex = 43;
             this.btnReadProtect.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnReadProtect.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnReadProtect.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -714,7 +725,7 @@ namespace STM32F4Flasher
             this.grpBoxRead.Location = new System.Drawing.Point(364, 76);
             this.grpBoxRead.Name = "grpBoxRead";
             this.grpBoxRead.Size = new System.Drawing.Size(370, 116);
-            this.grpBoxRead.TabIndex = 43;
+            this.grpBoxRead.TabIndex = 44;
             this.grpBoxRead.Text = "Read Memory";
             this.grpBoxRead.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.grpBoxRead.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -726,7 +737,7 @@ namespace STM32F4Flasher
             this.lblAddress.Location = new System.Drawing.Point(16, 34);
             this.lblAddress.Name = "lblAddress";
             this.lblAddress.Size = new System.Drawing.Size(80, 20);
-            this.lblAddress.TabIndex = 44;
+            this.lblAddress.TabIndex = 45;
             this.lblAddress.Text = "Address";
             this.lblAddress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.lblAddress.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -736,7 +747,7 @@ namespace STM32F4Flasher
             this.txtAddress.Location = new System.Drawing.Point(80, 30);
             this.txtAddress.Name = "txtAddress";
             this.txtAddress.Size = new System.Drawing.Size(124, 25);
-            this.txtAddress.TabIndex = 45;
+            this.txtAddress.TabIndex = 46;
             this.txtAddress.Font = new System.Drawing.Font("Consolas", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.txtAddress.Text = "0x08008000";
             // 
@@ -746,7 +757,7 @@ namespace STM32F4Flasher
             this.lblLength.Location = new System.Drawing.Point(214, 34);
             this.lblLength.Name = "lblLength";
             this.lblLength.Size = new System.Drawing.Size(80, 20);
-            this.lblLength.TabIndex = 46;
+            this.lblLength.TabIndex = 47;
             this.lblLength.Text = "Length";
             this.lblLength.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.lblLength.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -756,7 +767,7 @@ namespace STM32F4Flasher
             this.txtLength.Location = new System.Drawing.Point(268, 30);
             this.txtLength.Name = "txtLength";
             this.txtLength.Size = new System.Drawing.Size(86, 25);
-            this.txtLength.TabIndex = 47;
+            this.txtLength.TabIndex = 48;
             this.txtLength.Font = new System.Drawing.Font("Consolas", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.txtLength.Text = "16";
             // 
@@ -765,7 +776,7 @@ namespace STM32F4Flasher
             this.btnReadMemory.Location = new System.Drawing.Point(16, 68);
             this.btnReadMemory.Name = "btnReadMemory";
             this.btnReadMemory.Size = new System.Drawing.Size(165, 34);
-            this.btnReadMemory.TabIndex = 48;
+            this.btnReadMemory.TabIndex = 49;
             this.btnReadMemory.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(101)))), ((int)(((byte)(139)))));
             this.btnReadMemory.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnReadMemory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -781,7 +792,7 @@ namespace STM32F4Flasher
             this.btnSave.Location = new System.Drawing.Point(189, 68);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(165, 34);
-            this.btnSave.TabIndex = 49;
+            this.btnSave.TabIndex = 50;
             this.btnSave.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnSave.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -805,7 +816,7 @@ namespace STM32F4Flasher
             this.grpBoxWrite.Location = new System.Drawing.Point(364, 202);
             this.grpBoxWrite.Name = "grpBoxWrite";
             this.grpBoxWrite.Size = new System.Drawing.Size(370, 172);
-            this.grpBoxWrite.TabIndex = 50;
+            this.grpBoxWrite.TabIndex = 51;
             this.grpBoxWrite.Text = "Write Memory";
             this.grpBoxWrite.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.grpBoxWrite.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -817,7 +828,7 @@ namespace STM32F4Flasher
             this.lblFile.Location = new System.Drawing.Point(16, 34);
             this.lblFile.Name = "lblFile";
             this.lblFile.Size = new System.Drawing.Size(80, 20);
-            this.lblFile.TabIndex = 51;
+            this.lblFile.TabIndex = 52;
             this.lblFile.Text = "File";
             this.lblFile.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.lblFile.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -827,7 +838,7 @@ namespace STM32F4Flasher
             this.txtBrowseFile.Location = new System.Drawing.Point(80, 30);
             this.txtBrowseFile.Name = "txtBrowseFile";
             this.txtBrowseFile.Size = new System.Drawing.Size(196, 25);
-            this.txtBrowseFile.TabIndex = 52;
+            this.txtBrowseFile.TabIndex = 53;
             this.txtBrowseFile.ReadOnly = true;
             this.txtBrowseFile.BackColor = System.Drawing.Color.White;
             this.txtBrowseFile.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -837,7 +848,7 @@ namespace STM32F4Flasher
             this.btnBrowse.Location = new System.Drawing.Point(282, 29);
             this.btnBrowse.Name = "btnBrowse";
             this.btnBrowse.Size = new System.Drawing.Size(72, 27);
-            this.btnBrowse.TabIndex = 53;
+            this.btnBrowse.TabIndex = 54;
             this.btnBrowse.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnBrowse.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnBrowse.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -854,7 +865,7 @@ namespace STM32F4Flasher
             this.lblWriteAddress.Location = new System.Drawing.Point(16, 70);
             this.lblWriteAddress.Name = "lblWriteAddress";
             this.lblWriteAddress.Size = new System.Drawing.Size(80, 20);
-            this.lblWriteAddress.TabIndex = 54;
+            this.lblWriteAddress.TabIndex = 55;
             this.lblWriteAddress.Text = "Address";
             this.lblWriteAddress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.lblWriteAddress.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -864,7 +875,7 @@ namespace STM32F4Flasher
             this.txtWriteMemoryAddress.Location = new System.Drawing.Point(80, 66);
             this.txtWriteMemoryAddress.Name = "txtWriteMemoryAddress";
             this.txtWriteMemoryAddress.Size = new System.Drawing.Size(124, 25);
-            this.txtWriteMemoryAddress.TabIndex = 55;
+            this.txtWriteMemoryAddress.TabIndex = 56;
             this.txtWriteMemoryAddress.Font = new System.Drawing.Font("Consolas", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.txtWriteMemoryAddress.Text = "0x08008000";
             // 
@@ -873,7 +884,7 @@ namespace STM32F4Flasher
             this.lblFileSize.Location = new System.Drawing.Point(214, 70);
             this.lblFileSize.Name = "lblFileSize";
             this.lblFileSize.Size = new System.Drawing.Size(140, 20);
-            this.lblFileSize.TabIndex = 56;
+            this.lblFileSize.TabIndex = 57;
             this.lblFileSize.Text = "Size: -";
             this.lblFileSize.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(110)))), ((int)(((byte)(110)))), ((int)(((byte)(110)))));
             this.lblFileSize.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -883,7 +894,7 @@ namespace STM32F4Flasher
             this.btnWriteMemory.Location = new System.Drawing.Point(16, 102);
             this.btnWriteMemory.Name = "btnWriteMemory";
             this.btnWriteMemory.Size = new System.Drawing.Size(338, 36);
-            this.btnWriteMemory.TabIndex = 57;
+            this.btnWriteMemory.TabIndex = 58;
             this.btnWriteMemory.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(101)))), ((int)(((byte)(139)))));
             this.btnWriteMemory.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnWriteMemory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -899,7 +910,7 @@ namespace STM32F4Flasher
             this.prgBarWrite.Location = new System.Drawing.Point(16, 146);
             this.prgBarWrite.Name = "prgBarWrite";
             this.prgBarWrite.Size = new System.Drawing.Size(338, 12);
-            this.prgBarWrite.TabIndex = 58;
+            this.prgBarWrite.TabIndex = 59;
             // 
             // grpBoxErase
             // 
@@ -919,7 +930,7 @@ namespace STM32F4Flasher
             this.grpBoxErase.Location = new System.Drawing.Point(364, 384);
             this.grpBoxErase.Name = "grpBoxErase";
             this.grpBoxErase.Size = new System.Drawing.Size(370, 321);
-            this.grpBoxErase.TabIndex = 59;
+            this.grpBoxErase.TabIndex = 60;
             this.grpBoxErase.Text = "Erase Flash";
             this.grpBoxErase.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.grpBoxErase.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -930,7 +941,7 @@ namespace STM32F4Flasher
             this.chkSelectAll.Location = new System.Drawing.Point(16, 28);
             this.chkSelectAll.Name = "chkSelectAll";
             this.chkSelectAll.Size = new System.Drawing.Size(338, 22);
-            this.chkSelectAll.TabIndex = 60;
+            this.chkSelectAll.TabIndex = 61;
             this.chkSelectAll.Text = "All application sectors (2-11)";
             this.chkSelectAll.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSelectAll.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -942,7 +953,7 @@ namespace STM32F4Flasher
             this.chkSector2.Location = new System.Drawing.Point(16, 56);
             this.chkSector2.Name = "chkSector2";
             this.chkSector2.Size = new System.Drawing.Size(168, 22);
-            this.chkSector2.TabIndex = 61;
+            this.chkSector2.TabIndex = 62;
             this.chkSector2.Text = "S2  0x08008000  16K";
             this.chkSector2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSector2.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -953,7 +964,7 @@ namespace STM32F4Flasher
             this.chkSector3.Location = new System.Drawing.Point(16, 80);
             this.chkSector3.Name = "chkSector3";
             this.chkSector3.Size = new System.Drawing.Size(168, 22);
-            this.chkSector3.TabIndex = 62;
+            this.chkSector3.TabIndex = 63;
             this.chkSector3.Text = "S3  0x0800C000  16K";
             this.chkSector3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSector3.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -964,7 +975,7 @@ namespace STM32F4Flasher
             this.chkSector4.Location = new System.Drawing.Point(16, 104);
             this.chkSector4.Name = "chkSector4";
             this.chkSector4.Size = new System.Drawing.Size(168, 22);
-            this.chkSector4.TabIndex = 63;
+            this.chkSector4.TabIndex = 64;
             this.chkSector4.Text = "S4  0x08010000  64K";
             this.chkSector4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSector4.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -975,7 +986,7 @@ namespace STM32F4Flasher
             this.chkSector5.Location = new System.Drawing.Point(16, 128);
             this.chkSector5.Name = "chkSector5";
             this.chkSector5.Size = new System.Drawing.Size(168, 22);
-            this.chkSector5.TabIndex = 64;
+            this.chkSector5.TabIndex = 65;
             this.chkSector5.Text = "S5  0x08020000  128K";
             this.chkSector5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSector5.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -986,7 +997,7 @@ namespace STM32F4Flasher
             this.chkSector6.Location = new System.Drawing.Point(16, 152);
             this.chkSector6.Name = "chkSector6";
             this.chkSector6.Size = new System.Drawing.Size(168, 22);
-            this.chkSector6.TabIndex = 65;
+            this.chkSector6.TabIndex = 66;
             this.chkSector6.Text = "S6  0x08040000  128K";
             this.chkSector6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSector6.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -997,7 +1008,7 @@ namespace STM32F4Flasher
             this.chkSector7.Location = new System.Drawing.Point(188, 56);
             this.chkSector7.Name = "chkSector7";
             this.chkSector7.Size = new System.Drawing.Size(168, 22);
-            this.chkSector7.TabIndex = 66;
+            this.chkSector7.TabIndex = 67;
             this.chkSector7.Text = "S7  0x08060000  128K";
             this.chkSector7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSector7.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -1008,7 +1019,7 @@ namespace STM32F4Flasher
             this.chkSector8.Location = new System.Drawing.Point(188, 80);
             this.chkSector8.Name = "chkSector8";
             this.chkSector8.Size = new System.Drawing.Size(168, 22);
-            this.chkSector8.TabIndex = 67;
+            this.chkSector8.TabIndex = 68;
             this.chkSector8.Text = "S8  0x08080000  128K";
             this.chkSector8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSector8.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -1019,7 +1030,7 @@ namespace STM32F4Flasher
             this.chkSector9.Location = new System.Drawing.Point(188, 104);
             this.chkSector9.Name = "chkSector9";
             this.chkSector9.Size = new System.Drawing.Size(168, 22);
-            this.chkSector9.TabIndex = 68;
+            this.chkSector9.TabIndex = 69;
             this.chkSector9.Text = "S9  0x080A0000  128K";
             this.chkSector9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSector9.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -1030,7 +1041,7 @@ namespace STM32F4Flasher
             this.chkSector10.Location = new System.Drawing.Point(188, 128);
             this.chkSector10.Name = "chkSector10";
             this.chkSector10.Size = new System.Drawing.Size(168, 22);
-            this.chkSector10.TabIndex = 69;
+            this.chkSector10.TabIndex = 70;
             this.chkSector10.Text = "S10  0x080C0000  128K";
             this.chkSector10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSector10.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -1041,7 +1052,7 @@ namespace STM32F4Flasher
             this.chkSector11.Location = new System.Drawing.Point(188, 152);
             this.chkSector11.Name = "chkSector11";
             this.chkSector11.Size = new System.Drawing.Size(168, 22);
-            this.chkSector11.TabIndex = 70;
+            this.chkSector11.TabIndex = 71;
             this.chkSector11.Text = "S11  0x080E0000  128K";
             this.chkSector11.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.chkSector11.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -1053,7 +1064,7 @@ namespace STM32F4Flasher
             this.lblEraseNote.Location = new System.Drawing.Point(16, 249);
             this.lblEraseNote.Name = "lblEraseNote";
             this.lblEraseNote.Size = new System.Drawing.Size(80, 20);
-            this.lblEraseNote.TabIndex = 71;
+            this.lblEraseNote.TabIndex = 72;
             this.lblEraseNote.Text = "Sector 0-1 holds the bootloader and cannot be erased.";
             this.lblEraseNote.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(110)))), ((int)(((byte)(110)))), ((int)(((byte)(110)))));
             this.lblEraseNote.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -1063,7 +1074,7 @@ namespace STM32F4Flasher
             this.btnErase.Location = new System.Drawing.Point(16, 273);
             this.btnErase.Name = "btnErase";
             this.btnErase.Size = new System.Drawing.Size(338, 36);
-            this.btnErase.TabIndex = 72;
+            this.btnErase.TabIndex = 73;
             this.btnErase.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(62)))), ((int)(((byte)(62)))));
             this.btnErase.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnErase.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -1081,7 +1092,7 @@ namespace STM32F4Flasher
             this.grpBoxLog.Location = new System.Drawing.Point(746, 76);
             this.grpBoxLog.Name = "grpBoxLog";
             this.grpBoxLog.Size = new System.Drawing.Size(362, 629);
-            this.grpBoxLog.TabIndex = 73;
+            this.grpBoxLog.TabIndex = 74;
             this.grpBoxLog.Text = "Log";
             this.grpBoxLog.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.grpBoxLog.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
@@ -1092,7 +1103,7 @@ namespace STM32F4Flasher
             this.txtReceiveMessage.Location = new System.Drawing.Point(12, 26);
             this.txtReceiveMessage.Name = "txtReceiveMessage";
             this.txtReceiveMessage.Size = new System.Drawing.Size(338, 551);
-            this.txtReceiveMessage.TabIndex = 74;
+            this.txtReceiveMessage.TabIndex = 75;
             this.txtReceiveMessage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.txtReceiveMessage.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.txtReceiveMessage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
@@ -1105,7 +1116,7 @@ namespace STM32F4Flasher
             this.btnClear.Location = new System.Drawing.Point(12, 585);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(338, 32);
-            this.btnClear.TabIndex = 75;
+            this.btnClear.TabIndex = 76;
             this.btnClear.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(225)))), ((int)(((byte)(225)))));
             this.btnClear.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(33)))), ((int)(((byte)(33)))));
             this.btnClear.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -1187,6 +1198,7 @@ namespace STM32F4Flasher
         #endregion
 
         private System.Windows.Forms.Panel pnlHeader;
+        private System.Windows.Forms.PictureBox picLogo;
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.Label lblHeaderStatus;

@@ -60,12 +60,66 @@ namespace STM32F4Flasher
                 chkWRP6, chkWRP7, chkWRP8, chkWRP9, chkWRP10, chkWRP11 };
             comBoxReadProtect.SelectedIndex = 0;
 
+            // Logo: basliga ve pencere/gorev cubugu simgesine
+            picLogo.Image = CreateLogo(40, Color.FromArgb(236, 239, 241), Color.FromArgb(38, 50, 64));
+            using (Bitmap iconBitmap = CreateLogo(32, Color.White, Color.FromArgb(52, 101, 139)))
+            {
+                this.Icon = Icon.FromHandle(iconBitmap.GetHicon());
+            }
+
             comBoxBaudrate.SelectedItem = "115200";
             comBoxStopBits.SelectedItem = "One";
             comBoxParity.SelectedItem = "None";
             RefreshPorts();
             SetConnectedState(false);
             Log("STM32F4 Flasher ready. Select a COM port and press CONNECT.", LogType.Info);
+        }
+
+        // Logo: bacakli bir cip ve icinde asagi bakan ok ("cipe kod yukleme")
+        private static Bitmap CreateLogo(int size, Color lineColor, Color backColor)
+        {
+            Bitmap bmp = new Bitmap(size, size);
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+
+                float s = size;
+                float pin = s * 0.12f;          // bacak boyu
+                float body = s - 2 * pin;       // cip govdesi
+                float stroke = Math.Max(1.5f, s / 16f);
+
+                using (Pen pen = new Pen(lineColor, stroke))
+                using (SolidBrush fill = new SolidBrush(backColor))
+                using (SolidBrush brush = new SolidBrush(lineColor))
+                {
+                    // bacaklar (her kenarda 3 tane)
+                    for (int i = 1; i <= 3; i++)
+                    {
+                        float p = pin + body * i / 4f;
+                        g.DrawLine(pen, p, 0, p, pin);           // ust
+                        g.DrawLine(pen, p, s - pin, p, s);       // alt
+                        g.DrawLine(pen, 0, p, pin, p);           // sol
+                        g.DrawLine(pen, s - pin, p, s, p);       // sag
+                    }
+
+                    // govde
+                    RectangleF r = new RectangleF(pin, pin, body, body);
+                    g.FillRectangle(fill, r);
+                    g.DrawRectangle(pen, r.X, r.Y, r.Width, r.Height);
+
+                    // asagi ok
+                    float cx = s / 2f;
+                    float top = pin + body * 0.20f;
+                    float mid = pin + body * 0.52f;
+                    float bottom = pin + body * 0.80f;
+                    float half = body * 0.24f;
+                    g.DrawLine(pen, cx, top, cx, mid);
+                    g.FillPolygon(brush, new PointF[] {
+                        new PointF(cx - half, mid), new PointF(cx + half, mid), new PointF(cx, bottom) });
+                }
+            }
+            return bmp;
         }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
