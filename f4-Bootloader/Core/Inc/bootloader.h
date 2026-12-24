@@ -20,6 +20,7 @@
 #define WRITE_PROTECT_UNPROTECT 		0x63
 #define READOUT_PROTECT_UNPROTECT 		0x82
 #define GET_CHECKSUM 					0xA1
+#define RESET_DEVICE					0x89	// kursta adi RESET; HAL'deki RESET (=0) ile karismasin diye RESET_DEVICE
 
 #define ACK 							0x79
 #define NACK 							0x1F
@@ -45,6 +46,7 @@ void handleWriteMemory(void);
 void handleErase(void);
 void handleWriteProtectUnProtect(void);
 void handleReadOutProtectUnProtect(void);
+void handleResetOperation(void);
 uint8_t verifyAddress(uint32_t address);
 HAL_StatusTypeDef flashWrite(uint32_t address, uint8_t *data, uint32_t dataLength);
 

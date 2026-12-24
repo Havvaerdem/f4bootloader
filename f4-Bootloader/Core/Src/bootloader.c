@@ -41,6 +41,9 @@ void processBootloaderCommand(void)
 		case READOUT_PROTECT_UNPROTECT:
 			handleReadOutProtectUnProtect();
 			break;
+		case RESET_DEVICE:
+			handleResetOperation();
+			break;
 		default:
 			break;
 	}
@@ -547,4 +550,17 @@ void handleReadOutProtectUnProtect(void)
 
 	HAL_FLASH_OB_Launch();
 	HAL_FLASH_OB_Lock();
+}
+
+// RESET: karti yazilimla resetler (RESET butonuna basmakla ayni).
+// Kurstan farki: once ACK gonderiyor, boylece Flasher komutun ulastigini goruyor.
+void handleResetOperation(void)
+{
+	uint8_t response[1] = {ACK};
+	HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+
+	// Son bayt UART'tan tamamen ciksin (TC = Transmission Complete)
+	while (__HAL_UART_GET_FLAG(UART_PORT, UART_FLAG_TC) == 0) { }
+
+	HAL_NVIC_SystemReset();
 }

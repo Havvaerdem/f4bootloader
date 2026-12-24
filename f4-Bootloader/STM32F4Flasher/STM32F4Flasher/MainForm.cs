@@ -314,6 +314,14 @@ namespace STM32F4Flasher
             sendBootloaderCommand(cmd, new byte[0]);
         }
 
+        // RESET: karti yazilimla resetler. Bootloader bastan baslar (uygulamaya gecmez).
+        private void btnReset_Click(object sender, EventArgs e)
+        {
+            byte cmd = (byte)BootloaderCommand.Reset;
+            sendBootloaderCommand(cmd, new byte[0]);
+            Log("RESET  (board restarts, bootloader starts again)", LogType.Info);
+        }
+
         // ------------------------------------------------------------------
         // READ_MEMORY + Save
         // ------------------------------------------------------------------
@@ -413,6 +421,13 @@ namespace STM32F4Flasher
 
             Log("GO  0x" + address.ToString("X8") + "  (press RESET on the board to return to the bootloader)", LogType.Info);
             sendGoAddressData(address);
+        }
+
+        // EXIT BOOT: bootloader'dan cik, uygulamayi calistir (0x08008000'e GO)
+        private void btnExitBoot_Click(object sender, EventArgs e)
+        {
+            Log("EXIT BOOT  -> GO 0x" + APP_START_ADDRESS.ToString("X8") + "  (press RESET on the board to return to the bootloader)", LogType.Info);
+            sendGoAddressData(APP_START_ADDRESS);
         }
 
         // ------------------------------------------------------------------
