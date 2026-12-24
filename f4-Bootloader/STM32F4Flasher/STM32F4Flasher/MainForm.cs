@@ -61,8 +61,8 @@ namespace STM32F4Flasher
             comBoxReadProtect.SelectedIndex = 0;
 
             // Logo: basliga ve pencere/gorev cubugu simgesine
-            picLogo.Image = CreateLogo(40, Color.FromArgb(236, 239, 241), Color.FromArgb(38, 50, 64));
-            using (Bitmap iconBitmap = CreateLogo(32, Color.White, Color.FromArgb(52, 101, 139)))
+            picLogo.Image = CreateLogo(40, Color.FromArgb(52, 101, 139));
+            using (Bitmap iconBitmap = CreateLogo(32, Color.FromArgb(38, 50, 64)))
             {
                 this.Icon = Icon.FromHandle(iconBitmap.GetHicon());
             }
@@ -75,48 +75,50 @@ namespace STM32F4Flasher
             Log("STM32F4 Flasher ready. Select a COM port and press CONNECT.", LogType.Info);
         }
 
-        // Logo: bacakli bir cip ve icinde asagi bakan ok ("cipe kod yukleme")
-        private static Bitmap CreateLogo(int size, Color lineColor, Color backColor)
+        // Logo: yuvarlak koseli kare, icinde "F4" ve yaninda asagi bakan ok ("F4'e kod yukleme")
+        private static Bitmap CreateLogo(int size, Color backColor)
         {
             Bitmap bmp = new Bitmap(size, size);
             using (Graphics g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
                 g.Clear(Color.Transparent);
 
                 float s = size;
-                float pin = s * 0.12f;          // bacak boyu
-                float body = s - 2 * pin;       // cip govdesi
-                float stroke = Math.Max(1.5f, s / 16f);
+                Color textColor = Color.FromArgb(200, 208, 216);
+                Color arrowColor = Color.FromArgb(150, 190, 220);
 
-                using (Pen pen = new Pen(lineColor, stroke))
-                using (SolidBrush fill = new SolidBrush(backColor))
-                using (SolidBrush brush = new SolidBrush(lineColor))
+                // zemin: yuvarlak koseli kare
+                float r = s * 0.2f, d = r * 2;
+                using (var path = new System.Drawing.Drawing2D.GraphicsPath())
+                using (SolidBrush back = new SolidBrush(backColor))
                 {
-                    // bacaklar (her kenarda 3 tane)
-                    for (int i = 1; i <= 3; i++)
-                    {
-                        float p = pin + body * i / 4f;
-                        g.DrawLine(pen, p, 0, p, pin);           // ust
-                        g.DrawLine(pen, p, s - pin, p, s);       // alt
-                        g.DrawLine(pen, 0, p, pin, p);           // sol
-                        g.DrawLine(pen, s - pin, p, s, p);       // sag
-                    }
+                    path.AddArc(0, 0, d, d, 180, 90);
+                    path.AddArc(s - 1 - d, 0, d, d, 270, 90);
+                    path.AddArc(s - 1 - d, s - 1 - d, d, d, 0, 90);
+                    path.AddArc(0, s - 1 - d, d, d, 90, 90);
+                    path.CloseFigure();
+                    g.FillPath(back, path);
+                }
 
-                    // govde
-                    RectangleF r = new RectangleF(pin, pin, body, body);
-                    g.FillRectangle(fill, r);
-                    g.DrawRectangle(pen, r.X, r.Y, r.Width, r.Height);
+                // "F4" yazisi (solda)
+                using (Font font = new Font("Segoe UI", s * 0.40f, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (SolidBrush text = new SolidBrush(textColor))
+                using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                {
+                    g.DrawString("F4", font, text, new RectangleF(s * 0.03f, s * 0.02f, s * 0.60f, s), sf);
+                }
 
-                    // asagi ok
-                    float cx = s / 2f;
-                    float top = pin + body * 0.20f;
-                    float mid = pin + body * 0.52f;
-                    float bottom = pin + body * 0.80f;
-                    float half = body * 0.24f;
-                    g.DrawLine(pen, cx, top, cx, mid);
-                    g.FillPolygon(brush, new PointF[] {
-                        new PointF(cx - half, mid), new PointF(cx + half, mid), new PointF(cx, bottom) });
+                // asagi ok (sagda): dikey cizgi + ucgen
+                float cx = s * 0.75f, top = s * 0.26f, h = s * 0.48f, w = s * 0.22f;
+                float mid = top + h * 0.5f, bottom = top + h;
+                using (Pen pen = new Pen(arrowColor, Math.Max(1.5f, s / 14f)))
+                using (SolidBrush arrow = new SolidBrush(arrowColor))
+                {
+                    g.DrawLine(pen, cx, top, cx, mid + 1);
+                    g.FillPolygon(arrow, new PointF[] {
+                        new PointF(cx - w / 2, mid), new PointF(cx + w / 2, mid), new PointF(cx, bottom) });
                 }
             }
             return bmp;
