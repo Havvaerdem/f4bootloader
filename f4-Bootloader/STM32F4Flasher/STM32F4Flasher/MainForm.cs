@@ -75,7 +75,7 @@ namespace STM32F4Flasher
             Log("STM32F4 Flasher ready. Select a COM port and press CONNECT.", LogType.Info);
         }
 
-        // Logo: yuvarlak koseli kare, icinde "F4" ve yaninda asagi bakan ok ("F4'e kod yukleme")
+        // Logo: yuvarlak koseli kare, icinde "F4" ve yaninda simsek ("F4 flash")
         private static Bitmap CreateLogo(int size, Color backColor)
         {
             Bitmap bmp = new Bitmap(size, size);
@@ -87,7 +87,7 @@ namespace STM32F4Flasher
 
                 float s = size;
                 Color textColor = Color.FromArgb(200, 208, 216);
-                Color arrowColor = Color.FromArgb(150, 190, 220);
+                Color boltColor = Color.FromArgb(150, 190, 220);
 
                 // zemin: yuvarlak koseli kare
                 float r = s * 0.2f, d = r * 2;
@@ -110,15 +110,18 @@ namespace STM32F4Flasher
                     g.DrawString("F4", font, text, new RectangleF(s * 0.03f, s * 0.02f, s * 0.60f, s), sf);
                 }
 
-                // asagi ok (sagda): dikey cizgi + ucgen
-                float cx = s * 0.75f, top = s * 0.26f, h = s * 0.48f, w = s * 0.22f;
-                float mid = top + h * 0.5f, bottom = top + h;
-                using (Pen pen = new Pen(arrowColor, Math.Max(1.5f, s / 14f)))
-                using (SolidBrush arrow = new SolidBrush(arrowColor))
+                // simsek (sagda): "flash"
+                float bx = s * 0.58f, by = s * 0.20f, bw = s * 0.34f, bh = s * 0.60f;
+                PointF[] unit = {
+                    new PointF(0.62f, 0f), new PointF(0.08f, 0.58f), new PointF(0.44f, 0.58f),
+                    new PointF(0.30f, 1f), new PointF(0.92f, 0.38f), new PointF(0.54f, 0.38f),
+                    new PointF(0.74f, 0f) };
+                PointF[] bolt = new PointF[unit.Length];
+                for (int i = 0; i < unit.Length; i++)
+                    bolt[i] = new PointF(bx + unit[i].X * bw, by + unit[i].Y * bh);
+                using (SolidBrush boltBrush = new SolidBrush(boltColor))
                 {
-                    g.DrawLine(pen, cx, top, cx, mid + 1);
-                    g.FillPolygon(arrow, new PointF[] {
-                        new PointF(cx - w / 2, mid), new PointF(cx + w / 2, mid), new PointF(cx, bottom) });
+                    g.FillPolygon(boltBrush, bolt);
                 }
             }
             return bmp;
