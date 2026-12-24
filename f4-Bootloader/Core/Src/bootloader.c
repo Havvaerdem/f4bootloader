@@ -10,6 +10,20 @@ extern volatile uint8_t gotoAddressFlag;
 void processBootloaderCommand(void)
 {
 	uint8_t command = messageBuffer[2];
+	uint8_t length = (uint8_t)messageBuffer[1];
+
+	// CRC kontrolu: paket 7F | len | cmd + data (len bayt) | crc | 0D 0A -> toplam len + 5 bayt.
+	// Boyu tutmayan ya da CRC'si yanlis paket yolda bozulmustur: komutu calistirma, NACK gonder.
+	if (bufferIndex != length + 5 ||
+		calculateCRC(messageBuffer, 1, length + 1) != (uint8_t)messageBuffer[length + 2])
+	{
+		uint8_t response[1] = {NACK};
+		HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
+
+		bufferIndex = 0;
+		memset(messageBuffer, 0, BUFFER_SIZE);
+		return;
+	}
 
 	switch (command)
 	{
@@ -45,6 +59,7 @@ void processBootloaderCommand(void)
 			handleResetOperation();
 			break;
 		default:
+			handleUnKnownCommand();
 			break;
 	}
 
@@ -563,4 +578,22 @@ void handleResetOperation(void)
 	while (__HAL_UART_GET_FLAG(UART_PORT, UART_FLAG_TC) == 0) { }
 
 	HAL_NVIC_SystemReset();
+}
+
+// CRC: len'den itibaren tum baytlarin XOR'u (Flasher'daki calculateCRC ile ayni)
+uint8_t calculateCRC(char *data, uint16_t startIndex, uint16_t length)
+{
+	uint8_t crc = 0x00;
+	for (uint16_t i = 0; i < length; i++)
+	{
+		crc ^= (uint8_t)data[startIndex + i];
+	}
+	return crc;
+}
+
+// Bilinmeyen komut: bootloader bu komut kodunu tanimiyor, 0x99 gonder
+void handleUnKnownCommand(void)
+{
+	uint8_t response[1] = {UNKNOWN};
+	HAL_UART_Transmit(UART_PORT, response, sizeof(response), HAL_MAX_DELAY);
 }

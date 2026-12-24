@@ -289,6 +289,7 @@ namespace STM32F4Flasher
                     string hint = "";
                     if (buffer.Length > 0 && buffer[0] == 0x79) hint = "   (ACK)";
                     else if (buffer.Length > 0 && buffer[0] == 0x1F) hint = "   (NACK)";
+                    else if (buffer.Length > 0 && buffer[0] == 0x99) hint = "   (UNKNOWN COMMAND)";
 
                     Log(ToHex(buffer) + hint, LogType.Rx);
                 }));

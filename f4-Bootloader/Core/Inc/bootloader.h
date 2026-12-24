@@ -47,6 +47,8 @@ void handleErase(void);
 void handleWriteProtectUnProtect(void);
 void handleReadOutProtectUnProtect(void);
 void handleResetOperation(void);
+uint8_t calculateCRC(char *data, uint16_t startIndex, uint16_t length);
+void handleUnKnownCommand(void);
 uint8_t verifyAddress(uint32_t address);
 HAL_StatusTypeDef flashWrite(uint32_t address, uint8_t *data, uint32_t dataLength);
 
